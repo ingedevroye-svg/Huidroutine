@@ -206,3 +206,46 @@ function purchPhoto(p){
     return `<button class="thumb" data-viewphoto="${esc(p.id)}" aria-label="Foto bekijken">${src?`<img src="${esc(src)}" alt="">`:""}</button>`;}
   return `<button class="addphoto" data-addphoto="${esc(p.id)}" aria-label="Foto toevoegen">+ foto</button>`;
 }
+
+/* Product toevoegen via de streepjescode (foto of cijfers) + Open Beauty Facts */
+(function(){
+  const box=document.createElement("div");
+  box.className="panel";box.style.cssText="background:var(--accent-soft);border:0;margin-bottom:14px;padding:12px";
+  box.innerHTML=`<div class="small" style="font-weight:600;margin-bottom:6px">Snel invullen met de streepjescode</div>
+    <div class="row"><label class="btn sm primary" style="cursor:pointer">Foto van de streepjescode<input type="file" accept="image/*" capture="environment" id="bcPhoto" hidden></label>
+    <form class="row" id="bcForm" style="flex:1;min-width:200px"><label class="f" style="flex:1;min-width:120px"><input id="bcCode" inputmode="numeric" placeholder="of typ de cijfers" aria-label="Streepjescode"></label><button class="btn sm" type="submit">Zoeken</button></form></div>
+    <div class="small" id="bcMsg" style="margin-top:6px"></div>`;
+  const form=$("prodFormEl");form.insertBefore(box,form.querySelector(".grid2"));
+  const msg=t=>{$("bcMsg").textContent=t;};
+  const _open=openProdForm;openProdForm=function(p){_open(p);box.hidden=!!p;msg("");$("bcCode").value="";};
+  const CATMAP=[[/reinig|cleans|wash|demaquil|make-up-remov|micellar/,"reiniger"],[/zon|sun|spf/,"spf"],[/mask/,"masker"],[/serum/,"serum"],[/oog|eye/,"oog"],[/toner|tonic|lotion-tonique/,"toner"],[/essence/,"essence"],[/peel|exfol|scrub/,"exfoliant"],[/olie|oil/,"olie"],[/lip/,"lip"],[/creme|cream|moistur|hydrat/,"creme"]];
+  async function lookup(code){
+    code=String(code).replace(/\D/g,"");if(code.length<8){msg("Dat lijkt geen volledige streepjescode.");return;}
+    msg("Zoeken naar "+code+"…");
+    try{
+      const r=await fetch("https://world.openbeautyfacts.org/api/v2/product/"+code+".json?fields=product_name,product_name_nl,brands,quantity,categories_tags");
+      const j=await r.json();
+      if(j.status!==1||!j.product){msg("Product "+code+" staat niet in de productdatabank. Vul de naam en het merk zelf in.");$("pf-notes").value=$("pf-notes").value||("Streepjescode "+code);return;}
+      const p=j.product;const brand=String(p.brands||"").split(",")[0].trim();
+      let name=String(p.product_name_nl||p.product_name||"").trim();
+      if(brand&&name.toLowerCase().startsWith(brand.toLowerCase()))name=name.slice(brand.length).trim();
+      if(name)$("pf-name").value=name;if(brand)$("pf-brand").value=brand;
+      const tags=(p.categories_tags||[]).join(" ").toLowerCase()+" "+name.toLowerCase();
+      const hit=CATMAP.find(([re])=>re.test(tags));if(hit)$("pf-cat").value=hit[1];
+      if(p.quantity&&!$("pf-notes").value)$("pf-notes").value=String(p.quantity);
+      msg(name?"Gevonden. Kijk de gegevens na en vul aan wat ontbreekt.":"Gevonden, maar zonder naam. Vul de naam zelf in.");
+    }catch(e){msg("Opzoeken lukt niet. Ben je online?");}
+  }
+  $("bcForm").addEventListener("submit",e=>{e.preventDefault();lookup($("bcCode").value);});
+  $("bcPhoto").onchange=async()=>{
+    const f=$("bcPhoto").files[0];$("bcPhoto").value="";if(!f)return;
+    if(!("BarcodeDetector" in window)){msg("Je gsm kan geen streepjescode uit een foto lezen. Typ de cijfers onder de streepjescode in het vakje.");return;}
+    msg("Streepjescode lezen…");
+    try{
+      const det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128"]});
+      const codes=await det.detect(await createImageBitmap(f));
+      if(!codes.length){msg("Geen streepjescode gevonden. Neem de foto van dichterbij en scherp, of typ de cijfers.");return;}
+      $("bcCode").value=codes[0].rawValue;await lookup(codes[0].rawValue);
+    }catch(e){msg("De foto kon niet gelezen worden. Typ de cijfers onder de streepjescode.");}
+  };
+})();
