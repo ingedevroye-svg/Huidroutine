@@ -136,7 +136,9 @@ let pendingImport=null;
 $("importBtn").onclick=()=>{$("importFile").value="";$("importFile").click();};
 $("importFile").onchange=async()=>{
   const f=$("importFile").files[0];if(!f)return;
-  try{const j=JSON.parse(await f.text());if(j.app!=="mijn-huidroutine"||!j.collections)throw 0;pendingImport=j;
+  try{const j=JSON.parse(await f.text());
+    if(j.app==="mijn-huidroutine"&&j.kind==="aanvulling"){showAddition(j);return;}
+    if(j.app!=="mijn-huidroutine"||!j.collections)throw 0;pendingImport=j;
     const n=Object.keys(j.collections.products||{}).length;
     $("importConfirm").innerHTML=`<div class="notice warn" style="margin:12px 0 0"><span>Reservekopie van ${esc(new Date(j.exportedAt).toLocaleDateString("nl-BE",{day:"numeric",month:"long",year:"numeric"}))} met ${n} producten. Dit vervangt alles wat nu in de app staat.</span><span class="row"><button class="btn sm danger" id="importOk">Ja, terugzetten</button><button class="btn sm" id="importNo">Annuleren</button></span></div>`;
     $("importOk").onclick=doImport;$("importNo").onclick=()=>{pendingImport=null;$("importConfirm").innerHTML="";};
@@ -164,46 +166,24 @@ if(!standalone){
 }
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 
-/* Foto bij een aankoop */
-(function(){
-  const css=document.createElement("style");
-  css.textContent=`.thumb{flex:none;width:44px;height:44px;border-radius:8px;overflow:hidden;border:1px solid var(--line);padding:0;background:var(--sunk)}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.addphoto{flex:none;width:44px;height:44px;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--muted);font-size:.7rem;line-height:1.1;padding:2px}
-.photoview{position:fixed;inset:0;z-index:50;background:rgb(0 0 0 / .85);display:grid;place-items:center;padding:16px}
-.photoview img{max-width:100%;max-height:78vh;border-radius:10px}
-.photoview .row{justify-content:center;margin-top:12px}`;
-  document.head.appendChild(css);
-  const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.hidden=true;document.body.appendChild(inp);
-  let target=null;
-  inp.onchange=async()=>{
-    const f=inp.files[0];const pu=state.purchases.find(x=>x.id===target);inp.value="";if(!f||!pu)return;
-    try{const id=await Photos.put(await shrinkImage(f));const old=pu.photoId;
-      await write(()=>db.collection("purchases").doc(pu.id).update({photoId:id}),"Foto opgeslagen.");
-      if(old){try{await Photos.del(old);}catch(e){}}
-    }catch(e){setStatus("De foto kon niet opgeslagen worden.","warn");}
-  };
-  function closeView(){const v=document.querySelector(".photoview");if(v)v.remove();}
-  document.addEventListener("click",async e=>{
-    const t=e.target.closest("button");if(!t)return;const d=t.dataset;
-    if(d.addphoto){target=d.addphoto;inp.click();return;}
-    if(d.viewphoto){
-      const pu=state.purchases.find(x=>x.id===d.viewphoto);if(!pu)return;const src=Photos.src(pu.photoId);if(!src)return;
-      closeView();const v=document.createElement("div");v.className="photoview";v.setAttribute("role","dialog");v.setAttribute("aria-label","Foto van de aankoop");
-      v.innerHTML=`<div><img alt=""><div class="row"><button class="btn" data-photoclose="1">Sluiten</button><button class="btn" data-photoreplace="${esc(pu.id)}">Andere foto</button><button class="btn danger" data-photodel="${esc(pu.id)}">Foto verwijderen</button></div></div>`;
-      v.querySelector("img").src=src;v.querySelector("img").alt="Foto van "+(pu.name||"de aankoop");
-      v.addEventListener("click",ev=>{if(ev.target===v)closeView();});document.body.appendChild(v);return;
-    }
-    if(d.photoclose){closeView();return;}
-    if(d.photoreplace){closeView();target=d.photoreplace;inp.click();return;}
-    if(d.photodel){const pu=state.purchases.find(x=>x.id===d.photodel);closeView();if(!pu)return;
-      await write(async()=>{await db.collection("purchases").doc(pu.id).update({photoId:null});if(pu.photoId){try{await Photos.del(pu.photoId);}catch(e){}}},"Foto verwijderd.");return;}
-  });
-  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeView();});
-})();
-function purchPhoto(p){
-  if(p.photoId){const src=Photos.src(p.photoId,renderSpending);
-    return `<button class="thumb" data-viewphoto="${esc(p.id)}" aria-label="Foto bekijken">${src?`<img src="${esc(src)}" alt="">`:""}</button>`;}
-  return `<button class="addphoto" data-addphoto="${esc(p.id)}" aria-label="Foto toevoegen">+ foto</button>`;
-}
 
+/* Aanvulling: voegt items toe (bv. aankopen die Claude klaarzette) zonder iets te wissen */
+const ADD_COLLS=["products","steps","promos","treatments","purchases","shopping","empties"];
+function showAddition(j){
+  const add=j.add&&typeof j.add==="object"?j.add:{};const rem=j.remove&&typeof j.remove==="object"?j.remove:{};
+  const lines=[];
+  ADD_COLLS.forEach(c=>{const docs=add[c]&&typeof add[c]==="object"?add[c]:{};Object.values(docs).forEach(d=>{if(d&&typeof d==="object")lines.push((c==="purchases"?"Aankoop: ":c==="products"?"Product: ":c==="shopping"?"Boodschappen: ":"")+(d.name||d.type||"")+(typeof d.price==="number"?" ("+eur(d.price)+")":""));});});
+  const nrem=ADD_COLLS.reduce((a,c)=>a+(Array.isArray(rem[c])?rem[c].length:0),0);
+  $("importConfirm").innerHTML=`<div class="notice info" style="margin:12px 0 0"><span><strong>${esc(j.label||"Aanvulling")}</strong><br>${lines.map(esc).join("<br>")}${nrem?`<br><span class="small">${esc(j.removeLabel||nrem+" item(s) worden van je lijst gehaald.")}</span>`:""}<br><span class="small">Je andere gegevens blijven gewoon staan.</span></span><span class="row"><button class="btn sm primary" id="addOk">Toevoegen</button><button class="btn sm" id="addNo">Annuleren</button></span></div>`;
+  $("addNo").onclick=()=>{$("importConfirm").innerHTML="";};
+  $("addOk").onclick=async()=>{
+    await write(async()=>{
+      for(const c of ADD_COLLS){
+        const docs=add[c]&&typeof add[c]==="object"?add[c]:{};
+        for(const [id,d] of Object.entries(docs)){if(/^[A-Za-z0-9_\-]{1,80}$/.test(id)&&d&&typeof d==="object")await db.collection(c).doc(id).set(d);}
+        for(const id of (Array.isArray(rem[c])?rem[c]:[])){if(typeof id==="string")await db.collection(c).doc(id).delete();}
+      }
+    },"Toegevoegd.");
+    $("importConfirm").innerHTML="";
+  };
+}
