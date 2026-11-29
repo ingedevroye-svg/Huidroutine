@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="nl-BE"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1E6B66">
+<meta name="description" content="Je huidroutine, producten, promoties en boodschappen. Alles blijft op je eigen toestel.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Huidroutine">
+<style>html{-webkit-text-size-adjust:100%}body{margin:0;padding:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Mijn huidroutine</title>
+</head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow app column; tabs on top; Vandaag splits into ochtend/avond columns that stack on phones */
+:root{
+  --bg:#F3F6F5; --surface:#FFFFFF; --sunk:#E7EDEB; --line:#D3DDDA;
+  --ink:#1B2A2A; --muted:#5C6E6C;
+  --accent:#1E6B66; --accent-soft:#D6EAE7;
+  --promo:#C23A63; --promo-soft:#F8DDE6;
+  --warn:#A86A12; --warn-soft:#F6E8CF;
+  --morning:#E9A23B; --evening:#4D5BA8;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111919; --surface:#182322; --sunk:#0D1414; --line:#2A3A38;
+  --ink:#E4EEEC; --muted:#93A6A3;
+  --accent:#6FC3BB; --accent-soft:#1D3A37;
+  --promo:#F27DA0; --promo-soft:#3E1F2A;
+  --warn:#E5B060; --warn-soft:#3A2D16;
+  --morning:#F0B95E; --evening:#9AA6EA; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111919; --surface:#182322; --sunk:#0D1414; --line:#2A3A38;
+  --ink:#E4EEEC; --muted:#93A6A3;
+  --accent:#6FC3BB; --accent-soft:#1D3A37;
+  --promo:#F27DA0; --promo-soft:#3E1F2A;
+  --warn:#E5B060; --warn-soft:#3A2D16;
+  --morning:#F0B95E; --evening:#9AA6EA; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding-block:20px 64px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(1.7rem,4vw,2.3rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.25rem;font-weight:700}
+h3{font-size:1rem;font-weight:500}
+.eyebrow{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.muted{color:var(--muted)}
+small,.small{font-size:.82rem}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.promo-chip{display:inline-flex;align-items:center;gap:6px;background:var(--promo-soft);color:var(--promo);border:0;border-radius:999px;padding:6px 12px;font-weight:600;font-size:.85rem}
+.promo-chip[hidden]{display:none}
+
+nav.tabs{display:flex;gap:4px;background:var(--sunk);padding:4px;border-radius:999px;margin-bottom:22px;overflow-x:auto}
+nav.tabs a{flex:1;text-align:center;padding:8px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:600;font-size:.9rem;white-space:nowrap}
+nav.tabs a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0 / .08)}
+nav.tabs .count{display:inline-block;min-width:1.4em;margin-left:4px;padding:0 5px;border-radius:999px;background:var(--promo);color:var(--surface);font-size:.72rem;line-height:1.5}
+
+.notice{border-radius:var(--radius);padding:10px 14px;margin-bottom:16px;font-size:.88rem;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.notice.info{background:var(--accent-soft)}
+.notice.warn{background:var(--warn-soft);color:var(--ink)}
+
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:600;font-size:.88rem}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn.danger{color:var(--promo);border-color:var(--promo)}
+.btn.ghost{border-color:transparent;background:transparent;padding:6px 8px}
+.btn.sm{padding:4px 10px;font-size:.8rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spread{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+
+/* Vandaag */
+.daybar{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.daybar button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 0;width:44px;font-weight:600;font-size:.85rem}
+.daybar button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.moments{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.moment{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0}
+.moment-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sun,.moon{width:28px;height:28px;flex:none}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.step{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:10px 4px;border-top:1px solid var(--line)}
+.step:first-child{border-top:0}
+.step input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:var(--accent)}
+.step.done .pname{text-decoration:line-through;color:var(--muted)}
+.pname{font-weight:600}
+.purpose{color:var(--muted);font-size:.85rem}
+.ord{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.78rem;font-weight:600;padding-top:3px}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:.72rem;font-weight:600;background:var(--sunk);color:var(--muted);letter-spacing:.02em}
+.tag.promo{background:var(--promo-soft);color:var(--promo)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.ex{background:var(--accent-soft);color:var(--accent)}
+.empty{color:var(--muted);font-size:.9rem;padding:8px 0}
+
+/* Schema */
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+table.week{border-collapse:collapse;width:100%;min-width:620px}
+table.week th,table.week td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center;font-size:.88rem}
+table.week th:first-child,table.week td:first-child{text-align:left;padding-left:14px}
+table.week thead th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+table.week tr.group td{background:var(--sunk);font-family:var(--display);font-weight:700;font-size:.9rem}
+.dot{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);background:transparent;padding:0}
+.dot[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.dot.ev[aria-pressed="true"]{background:var(--evening);border-color:var(--evening)}
+.dot.mo[aria-pressed="true"]{background:var(--morning);border-color:var(--morning)}
+.today-col{background:color-mix(in srgb, var(--accent-soft) 55%, transparent)}
+
+/* Forms / panels */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label.f{display:grid;gap:4px;font-size:.82rem;font-weight:600;color:var(--muted)}
+label.f input,label.f select,label.f textarea{font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.92rem;width:100%}
+label.f textarea{min-height:60px;resize:vertical}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.checks label{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem;background:var(--bg);color:var(--ink);font-weight:500}
+.checks input{accent-color:var(--accent)}
+
+/* Producten */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:grid;gap:8px;align-content:start;min-width:0}
+.card.inactive{opacity:.6}
+.card .brand{font-size:.78rem;color:var(--muted);font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px}
+.card .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.filters button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;font-size:.82rem;font-weight:500}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* Promoties */
+.promo-list{display:grid;gap:10px}
+.promo-item{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--promo);border-radius:var(--radius);padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;min-width:0}
+.promo-item.old{border-left-color:var(--line);opacity:.65}
+.price{font-variant-numeric:tabular-nums;font-family:var(--display);font-weight:700;font-size:1.15rem;color:var(--promo);text-align:right}
+.price s{color:var(--muted);font-size:.82rem;font-weight:500;font-family:var(--body);margin-right:4px}
+.promo-item a{color:var(--accent);font-weight:600;font-size:.85rem}
+details summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:.88rem;margin:14px 0 8px}
+section[hidden]{display:none}
+.buy-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.buy-item{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;min-width:0}
+.buy-item input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.panel .buy-item{background:var(--bg)}
+.stock{font-variant-numeric:tabular-nums}
+.treat{border-left-color:var(--accent)}
+.diary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.diary-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:grid;min-width:0}
+.diary-card img,.diary-card .nophoto{width:100%;aspect-ratio:4/5;object-fit:cover;max-width:100%;display:block;background:var(--sunk)}
+.diary-card .nophoto{display:grid;place-items:center;color:var(--muted);font-size:.85rem}
+.diary-body{padding:10px 12px;display:grid;gap:4px}
+.mood{color:var(--accent);letter-spacing:2px;font-size:.8rem}
+.chart{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:10px;overflow-x:auto}
+.bar-col{flex:1;min-width:36px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.bar{width:100%;max-width:46px;display:flex;flex-direction:column;border-radius:6px 6px 2px 2px;overflow:hidden;min-height:2px;background:var(--sunk)}
+.seg{display:block;min-height:0}.seg.t,.key.t{background:var(--evening)}.seg.p,.key.p{background:var(--accent)}
+.key{display:inline-block;width:10px;height:10px;border-radius:3px}
+.bar-val{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar-lab{font-size:.75rem;color:var(--muted)}
+.spend-sum{display:flex;flex-wrap:wrap;gap:24px;align-items:end;font-variant-numeric:tabular-nums}
+.spend-sum .big{font-family:var(--display);font-weight:700;font-size:1.6rem}
+.treat .when{font-family:var(--display);font-weight:700;font-size:1rem;text-align:right;font-variant-numeric:tabular-nums}
+.section-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px}
+@media (prefers-reduced-motion: no-preference){.btn,.dot,nav.tabs a{transition:background .15s, border-color .15s}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow" id="todayLabel">Vandaag</div>
+      <h1 style="display:flex;align-items:center;gap:10px"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="var(--accent-soft)"/><path d="M17 6c4.5 6 8 9.6 8 14a8 8 0 0 1-16 0c0-4.4 3.5-8 8-14z" fill="var(--accent)"/><path d="M13.5 20.5a4 4 0 0 0 3 3.6" stroke="var(--surface)" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="25.5" cy="9" r="2.2" fill="var(--promo)"/></svg>Mijn huidroutine</h1>
+    </div>
+    <button class="promo-chip" id="promoChip" hidden></button>
+  </header>
+
+  <nav class="tabs" aria-label="Onderdelen">
+    <a href="#vandaag" data-tab="vandaag">Vandaag</a>
+    <a href="#schema" data-tab="schema">Schema</a>
+    <a href="#producten" data-tab="producten">Producten</a>
+    <a href="#promoties" data-tab="promoties">Promoties<span class="count" id="promoCount" hidden></span></a>
+    <a href="#boodschappen" data-tab="boodschappen">Boodschappen<span class="count" id="shopCount" hidden></span></a>
+    <a href="#behandelingen" data-tab="behandelingen">Behandelingen</a>
+    <a href="#dagboek" data-tab="dagboek">Dagboek</a>
+    <a href="#uitgaven" data-tab="uitgaven">Uitgaven</a>
+  </nav>
+
+  <div id="status"></div>
+  <div id="exampleNote"></div>
+
+  <!-- VANDAAG -->
+  <section id="v-vandaag">
+    <div id="todayTreat"></div>
+    <div class="daybar" id="daybar" role="group" aria-label="Kies dag"></div>
+    <div class="moments">
+      <div class="moment">
+        <div class="moment-head">
+          <svg class="sun" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="6" fill="var(--morning)"/><g stroke="var(--morning)" stroke-width="2" stroke-linecap="round"><path d="M14 2v3M14 23v3M2 14h3M23 14h3M5.5 5.5l2 2M20.5 20.5l2 2M5.5 22.5l2-2M20.5 7.5l2-2"/></g></svg>
+          <div><h2>Ochtend</h2><div class="small muted" id="cnt-ochtend"></div></div>
+        </div>
+        <ol class="steps" id="list-ochtend"></ol>
+      </div>
+      <div class="moment">
+        <div class="moment-head">
+          <svg class="moon" viewBox="0 0 28 28" aria-hidden="true"><path d="M19 4a10 10 0 1 0 5 15A8 8 0 0 1 19 4z" fill="var(--evening)"/></svg>
+          <div><h2>Avond</h2><div class="small muted" id="cnt-avond"></div></div>
+        </div>
+        <ol class="steps" id="list-avond"></ol>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:18px"><div class="spread"><div><h3>Herinneringen op je gsm</h3><div class="small muted">Zet je avondroutine (21:30), je masker en oogpatches (20:00), je wekelijkse huidfoto en je behandelingen in je agenda. Je agenda stuurt dan de meldingen.</div></div><button class="btn" id="icsBtn">Agenda-bestand downloaden</button></div></div>
+    <div class="panel" id="installPanel" hidden><div class="spread"><div><h3>Zet de app op je startscherm</h3><div class="small muted" id="installHelp">Dan open je hem als een gewone app, ook zonder internet.</div></div><button class="btn primary" id="installBtn" hidden>Installeren</button></div></div>
+    <div class="panel"><div class="spread"><div><h3>Je gegevens</h3><div class="small muted">Alles wat je invult, blijft alleen op dit toestel. Niemand anders kan het zien. Maak af en toe een reservekopie, zeker voor je van gsm verandert of je browsergegevens wist.</div><div class="small muted" id="lastBackup"></div></div><div class="row"><button class="btn" id="exportBtn">Reservekopie maken</button><button class="btn" id="importBtn">Reservekopie terugzetten</button></div></div><input type="file" id="importFile" accept="application/json,.json" hidden><div id="importConfirm"></div></div>
+  </section>
+
+  <!-- SCHEMA -->
+  <section id="v-schema" hidden>
+    <div class="section-head">
+      <div><h2>Weekschema</h2><div class="small muted">Tik op een bolletje om een dag aan of uit te zetten. De volgorde is de volgorde waarin je de producten aanbrengt.</div></div>
+      <button class="btn primary" id="addStepBtn">Stap toevoegen</button>
+    </div>
+    <div class="panel" id="stepForm" hidden>
+      <form id="stepFormEl">
+        <div class="grid2">
+          <label class="f">Product<select id="sf-product" required></select></label>
+          <label class="f">Moment<select id="sf-moment"><option value="ochtend">Ochtend</option><option value="avond">Avond</option></select></label>
+        </div>
+        <div style="margin-top:12px" class="f"><span class="small muted" style="font-weight:600">Dagen</span>
+          <div class="checks" id="sf-days"></div>
+        </div>
+        <label class="f" style="margin-top:12px">Opmerking (optioneel)<input id="sf-note" placeholder="bv. dun laagje, niet samen met retinol"></label>
+        <div class="row" style="margin-top:14px"><button class="btn primary" type="submit">Opslaan</button><button class="btn" type="button" id="sf-cancel">Annuleren</button></div>
+      </form>
+    </div>
+    <div id="ingWarn"></div>
+    <div class="tablewrap"><table class="week" id="weekTable"></table></div>
+  </section>
+
+  <!-- PRODUCTEN -->
+  <section id="v-producten" hidden>
+    <div class="section-head">
+      <div><h2>Producten</h2><div class="small muted">Wat je gebruikt en waarvoor.</div></div>
+      <button class="btn primary" id="addProdBtn">Product toevoegen</button>
+    </div>
+    <div class="panel" id="prodForm" hidden>
+      <form id="prodFormEl">
+        <h3 id="pf-title" style="margin-bottom:12px">Nieuw product</h3>
+        <div class="grid2">
+          <label class="f">Naam<input id="pf-name" required placeholder="bv. Hydrating Cleanser"></label>
+          <label class="f">Merk<input id="pf-brand" placeholder="bv. CeraVe"></label>
+          <label class="f">Soort<select id="pf-cat"></select></label>
+          <label class="f">Normale prijs (€)<input id="pf-price" type="number" step="0.01" min="0" inputmode="decimal"></label>
+          <label class="f">Geopend op<input id="pf-opened" type="date"></label>
+          <label class="f">Houdbaar na opening (maanden)<input id="pf-pao" type="number" min="1" max="60" placeholder="bv. 12 (staat als 12M op de verpakking)"></label>
+          <label class="f">Voorraad (stuks, optioneel)<input id="pf-stock" type="number" min="0" max="999" placeholder="bv. 3 maskers"></label>
+        </div>
+        <label class="f" style="margin-top:12px">Waarvoor gebruik je het?<textarea id="pf-purpose" placeholder="bv. droge plekken, roodheid, puistjes, fijne lijntjes"></textarea></label>
+        <div style="margin-top:12px"><span class="small muted" style="font-weight:600">Waar koop je het?</span><div class="checks" id="pf-shops"></div></div>
+        <div style="margin-top:12px"><span class="small muted" style="font-weight:600">Werkstoffen (voor de ingrediëntencheck)</span><div class="checks" id="pf-actives"></div></div>
+        <label class="f" style="margin-top:12px">Notitie<input id="pf-notes" placeholder="bv. 50 ml, parfumvrij"></label>
+        <label class="row small" style="margin-top:12px"><input type="checkbox" id="pf-active" checked> In gebruik</label>
+        <div class="row" style="margin-top:14px"><button class="btn primary" type="submit">Opslaan</button><button class="btn" type="button" id="pf-cancel">Annuleren</button></div>
+      </form>
+    </div>
+    <div id="clinicAdvice"></div>
+    <div class="panel">
+      <h3>Wat ontbreekt er in je routine?</h3>
+      <div class="small muted" style="margin:2px 0 6px">Waar wil je op letten?</div><div class="checks" id="concernChips" style="margin-bottom:10px"></div><div class="small muted" id="recConcerns" style="margin:2px 0 10px"></div>
+      <ul class="buy-list" id="recList"></ul>
+      <div class="row" style="margin-top:12px" hidden><button class="btn" id="askClaudeBtn">Vraag Claude om persoonlijk advies</button></div>
+      <p class="small" id="askOut" style="white-space:pre-wrap;margin:10px 0 0"></p>
+      <div class="small muted" style="margin-top:8px">Suggesties, geen medisch advies. Overleg bij twijfel met je behandelaar.</div>
+    </div>
+    <div class="filters" id="prodFilters"></div>
+    <div class="cards" id="prodCards"></div>
+    <h3 style="margin:24px 0 4px">Opgebruikt</h3>
+    <div class="small muted" style="margin-bottom:10px">Tik bij een product op "Opgebruikt" als het leeg is. Na een paar keer schat de app zelf in wanneer het weer op zal zijn.</div>
+    <ul class="buy-list" id="emptyList"></ul>
+  </section>
+
+  <!-- PROMOTIES -->
+  <section id="v-promoties" hidden>
+    <div class="section-head">
+      <div><h2>Promoties</h2><div class="small muted" id="lastCheck">Nog niet gecontroleerd.</div></div>
+      <button class="btn" id="addPromoBtn">Zelf een promo toevoegen</button>
+    </div>
+    <div class="panel" id="promoForm" hidden>
+      <form id="promoFormEl">
+        <div class="grid2">
+          <label class="f">Product<select id="mf-product" required></select></label>
+          <label class="f">Winkel<input id="mf-shop" required list="shopList" placeholder="bv. Kruidvat"></label>
+          <label class="f">Actie<input id="mf-title" placeholder="bv. 1+1 gratis, -30%"></label>
+          <label class="f">Promoprijs (€)<input id="mf-price" type="number" step="0.01" min="0"></label>
+          <label class="f">Geldig tot<input id="mf-until" type="date"></label>
+          <label class="f">Link<input id="mf-url" type="url" placeholder="https://"></label>
+        </div>
+        <datalist id="shopList"></datalist>
+        <div class="row" style="margin-top:14px"><button class="btn primary" type="submit">Opslaan</button><button class="btn" type="button" id="mf-cancel">Annuleren</button></div>
+      </form>
+    </div>
+    <div class="promo-list" id="promoActive"></div>
+    <details id="oldWrap" hidden><summary id="oldSummary">Verlopen promoties</summary><div class="promo-list" id="promoOld"></div></details>
+
+    <div class="panel" style="margin-top:24px">
+      <div class="spread"><h3>Winkels om in de gaten te houden</h3></div>
+      <div class="small muted" style="margin:4px 0 10px">Elke week verschijnt er een promolijst. De app toont daaruit de promoties op jouw producten bij deze winkels. Merken die niet in de lijst staan, kun je zelf toevoegen.</div>
+      <div class="checks" id="shopChips"></div>
+      <form class="row" id="shopAdd" style="margin-top:10px"><label class="f" style="flex:1;min-width:180px"><input id="shopNew" placeholder="Winkel toevoegen" aria-label="Winkel toevoegen"></label><button class="btn sm" type="submit">Toevoegen</button></form>
+    </div>
+  </section>
+
+  <!-- BOODSCHAPPEN -->
+  <section id="v-boodschappen" hidden>
+    <div class="section-head">
+      <div><h2>Boodschappenlijst</h2><div class="small muted">Vink aan wat je gekocht hebt. Bij producten met een voorraad telt de app er dan één bij.</div></div>
+    </div>
+    <form class="row" id="buyAdd" style="margin-bottom:16px"><label class="f" style="flex:1;min-width:200px"><input id="buyNew" placeholder="Iets toevoegen, bv. wattenschijfjes" aria-label="Iets toevoegen aan de boodschappenlijst"></label><button class="btn primary sm" type="submit">Toevoegen</button></form>
+    <ul class="buy-list" id="buyList"></ul>
+    <div id="buySuggestWrap" class="panel" style="margin-top:20px" hidden>
+      <h3>Bijna op of over datum</h3>
+      <div class="small muted" style="margin:4px 0 10px">Deze producten raken op of zijn bijna niet meer bruikbaar.</div>
+      <ul class="buy-list" id="buySuggest"></ul>
+    </div>
+  </section>
+
+  <!-- BEHANDELINGEN -->
+  <section id="v-behandelingen" hidden>
+    <div class="section-head">
+      <div><h2>Behandelingen</h2><div class="small muted">Gelaatsverzorgingen, peelings en andere behandelingen bij de schoonheidsspecialist of dermatoloog.</div></div>
+      <button class="btn primary" id="addTreatBtn">Behandeling toevoegen</button>
+    </div>
+    <div class="panel" id="treatForm" hidden>
+      <form id="treatFormEl">
+        <h3 id="tf-title" style="margin-bottom:12px">Nieuwe behandeling</h3>
+        <div class="grid2">
+          <label class="f">Soort behandeling<input id="tf-type" required list="treatTypes" placeholder="bv. gelaatsverzorging"></label>
+          <label class="f">Datum (leeg = nog in te plannen)<input id="tf-date" type="date"></label>
+          <label class="f">Waar / bij wie<input id="tf-where" placeholder="bv. naam van het instituut"></label>
+          <label class="f">Kostprijs (€)<input id="tf-price" type="number" step="0.01" min="0" inputmode="decimal"></label>
+          <label class="f">Volgende afspraak (optioneel)<input id="tf-next" type="date"></label>
+        </div>
+        <datalist id="treatTypes"><option value="Gelaatsverzorging"><option value="Chemische peeling"><option value="Microneedling"><option value="Hydrafacial"><option value="Dermatoloog"><option value="LED-behandeling"><option value="Laser"></datalist>
+        <label class="f" style="margin-top:12px">Wat is er gedaan, hoe reageerde je huid?<textarea id="tf-notes" placeholder="bv. glycolzuur 30%, lichte roodheid tot de volgende dag"></textarea></label>
+        <label class="f" style="margin-top:12px">Nazorg<input id="tf-after" placeholder="bv. 3 dagen geen retinol, extra SPF"></label>
+        <div class="row" style="margin-top:14px"><button class="btn primary" type="submit">Opslaan</button><button class="btn" type="button" id="tf-cancel">Annuleren</button></div>
+      </form>
+    </div>
+    <div id="treatNext"></div>
+    <div id="treatTodo"></div>
+    <div class="promo-list" id="treatList"></div>
+  </section>
+
+  <!-- DAGBOEK -->
+  <section id="v-dagboek" hidden>
+    <div class="section-head">
+      <div><h2>Huiddagboek</h2><div class="small muted">Elke week een foto en een korte notitie. Zo zie je wat je behandelingen en producten doen.</div></div>
+      <button class="btn primary" id="addDiaryBtn">Nieuwe foto</button>
+    </div>
+    <div class="panel" id="diaryForm" hidden>
+      <form id="diaryFormEl">
+        <div class="grid2">
+          <label class="f">Datum<input id="df-date" type="date"></label>
+          <label class="f">Foto<input id="df-photo" type="file" accept="image/*"></label>
+          <label class="f">Hoe voelt je huid? (1 = slecht, 5 = top)<select id="df-mood"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+        </div>
+        <label class="f" style="margin-top:12px">Notitie<textarea id="df-note" placeholder="bv. minder roodheid op de wangen, droog plekje aan de kin"></textarea></label>
+        <div class="small muted" style="margin-top:8px">Tip: neem de foto altijd op dezelfde plek, met hetzelfde licht en zonder make-up.</div>
+        <div class="row" style="margin-top:14px"><button class="btn primary" type="submit">Opslaan</button><button class="btn" type="button" id="df-cancel">Annuleren</button></div>
+      </form>
+    </div>
+    <div class="diary-grid" id="diaryList"></div>
+  </section>
+
+  <!-- UITGAVEN -->
+  <section id="v-uitgaven" hidden>
+    <div class="section-head">
+      <div><h2>Uitgaven</h2><div class="small muted">Producten en behandelingen per maand. Afgevinkte boodschappen komen hier vanzelf bij.</div></div>
+      <button class="btn" id="addPurchBtn">Aankoop toevoegen</button>
+    </div>
+    <div class="panel" id="purchForm" hidden>
+      <form id="purchFormEl">
+        <div class="grid2">
+          <label class="f">Product<select id="uf-product"></select></label>
+          <label class="f">Naam<input id="uf-name" placeholder="bv. wattenschijfjes"></label>
+          <label class="f">Prijs (€)<input id="uf-price" type="number" step="0.01" min="0" inputmode="decimal"></label>
+          <label class="f">Winkel<input id="uf-shop" list="shopList"></label>
+          <label class="f">Datum<input id="uf-date" type="date"></label>
+        </div>
+        <div class="row" style="margin-top:14px"><button class="btn primary" type="submit">Opslaan</button><button class="btn" type="button" id="uf-cancel">Annuleren</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <div class="spend-sum" id="spendSum"></div>
+      <div class="chart" id="spendChart" role="img" aria-label="Uitgaven per maand, laatste 6 maanden"></div>
+      <div class="row small" style="margin-top:8px"><span class="key t"></span> Behandelingen <span class="key p"></span> Producten</div>
+    </div>
+    <h3 style="margin:18px 0 10px">Aankopen</h3>
+    <ul class="buy-list" id="purchList"></ul>
+  </section>
+</div>
+
+<script>
+(function(){
+const DAYS=["Ma","Di","Wo","Do","Vr","Za","Zo"];
+const DAYS_LONG=["maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag","zondag"];
+const CATS=[
+  ["reiniger","Reiniger",1],["exfoliant","Exfoliant / peeling",2],["toner","Toner",3],["essence","Essence",4],
+  ["serum","Serum",5],["retinoide","Retinol / retinoïde",5.5],["oog","Oogcrème",6],["creme","Dag- of nachtcrème",7],
+  ["olie","Gezichtsolie",8],["spf","Zonnecrème (SPF)",9],["masker","Masker",4.5],["spot","Spot treatment",6.5],["lip","Lippen",10],["ander","Ander",7.5]
+];
+const catLabel=k=>(CATS.find(c=>c[0]===k)||[k,k])[1];
+const catOrder=k=>(CATS.find(c=>c[0]===k)||[0,0,7])[2];
+const DEFAULT_SHOPS=["Maison Charlotte","Douglas","Sephora","Kruidvat","Di","Ici Paris XL","bol.com","me-shop.be","Belliza","Delizia","Kybeau","Skin-Lab","Parfuma","24pharma","Apotheek Biloba"];
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>typeof u==="string"&&/^https:\/\//i.test(u)?u:"";
+const $=id=>document.getElementById(id);
+const eur=n=>(typeof n==="number"&&isFinite(n))?"€ "+n.toFixed(2).replace(".",","):"";
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const now=new Date();
+const todayIdx=(now.getDay()+6)%7;
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const todayIso=iso(now);
+$("todayLabel").textContent=DAYS_LONG[todayIdx]+" "+now.toLocaleDateString("nl-BE",{day:"numeric",month:"long"});
+
+const state={products:[],steps:[],promos:[],shopping:[],treatments:[],diary:[],purchases:[],empties:[],editTreat:null,settings:null,loaded:{p:false,s:false,m:false,c:false,b:false,t:false,d:false,u:false,e:false},day:todayIdx,filter:"actief",editProd:null};
+/* ISO week number: steps with altWeek 0/1 only show in even/odd weeks (om de week) */
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7);}
+function dateForDay(i){const d=new Date(now);d.setDate(d.getDate()+(i-todayIdx));return d;}
+const hasStock=p=>p&&typeof p.stock==="number";
+function lowStock(p){return hasStock(p)&&p.stock<=1;}
+let db=null, writable=true;
+
+/* ---------- routing ---------- */
+const TABS=["vandaag","schema","producten","promoties","boodschappen","behandelingen","dagboek","uitgaven"];
+function route(){
+  const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):"vandaag";
+  TABS.forEach(x=>{$("v-"+x).hidden=x!==t;});
+  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.tab===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+}
+window.addEventListener("hashchange",route);route();
+
+/* ---------- helpers ---------- */
+const prodById=id=>state.products.find(p=>p.id===id);
+function activePromos(){return state.promos.filter(m=>!m.validUntil||m.validUntil>=todayIso);}
+function promosFor(pid){return activePromos().filter(m=>m.productId===pid);}
+function paoInfo(p){
+  if(!p.opened||!p.pao)return null;
+  const d=new Date(p.opened+"T00:00:00");if(isNaN(d))return null;
+  const end=new Date(d);end.setMonth(end.getMonth()+Number(p.pao));
+  const days=Math.round((end-now)/864e5);
+  if(days<0)return {cls:"warn",txt:"Over datum sinds "+end.toLocaleDateString("nl-BE",{day:"numeric",month:"short"})};
+  if(days<=30)return {cls:"warn",txt:"Nog "+days+" dagen bruikbaar"};
+  return {cls:"",txt:"Bruikbaar tot "+end.toLocaleDateString("nl-BE",{month:"short",year:"numeric"})};
+}
+function shops(){return (state.settings&&Array.isArray(state.settings.shops))?state.settings.shops:DEFAULT_SHOPS;}
+/* Rotation: steps sharing a `rotation` group take turns, one per week, among products still in stock */
+const weekIndex=d=>Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1970,0,5))/(7*864e5));
+function rotationMembers(group,moment,day){
+  return state.steps.filter(s=>s.rotation===group&&s.moment===moment&&(s.days||[]).includes(day)).sort((a,b)=>(a.rotOrder??0)-(b.rotOrder??0)||String(a.id).localeCompare(String(b.id)));
+}
+function inStock(s,day){
+  const p=prodById(s.productId);
+  if(!hasStock(p)||p.stock>0)return true;
+  return day===todayIdx&&!!ls.get("done:"+todayIso+":"+s.id);
+}
+function rotationPick(group,moment,day){
+  const avail=rotationMembers(group,moment,day).filter(s=>inStock(s,day));
+  if(!avail.length)return null;
+  return avail[weekIndex(dateForDay(day))%avail.length];
+}
+function stepsFor(moment,day){
+  const wk=day==null?null:isoWeek(dateForDay(day))%2;
+  return state.steps.filter(s=>{
+    if(s.moment!==moment)return false;
+    if(day==null)return true;
+    if(!Array.isArray(s.days)||!s.days.includes(day))return false;
+    if(s.rotation){const pick=rotationPick(s.rotation,moment,day);return !!pick&&pick.id===s.id;}
+    return s.altWeek==null||s.altWeek===wk;
+  }).sort((a,b)=>(a.order??0)-(b.order??0));
+}
+function rotationLabel(s){
+  const p=prodById(s.productId);
+  if(hasStock(p)&&p.stock<=0)return "niet in huis";
+  const day=(s.days||[])[0];if(day==null)return "wisselt wekelijks";
+  const pick=rotationPick(s.rotation,s.moment,day);
+  return pick&&pick.id===s.id?"deze week":"wisselt wekelijks";
+}
+function setStatus(html,cls){$("status").innerHTML=html?`<div class="notice ${cls||"info"}">${html}</div>`:"";}
+
+/* ---------- render ---------- */
+function render(){mergePromos();renderToday();renderWeek();renderWarnings();renderProducts();renderRecs();renderPromos();renderShopping();renderTreatments();renderDiary();renderSpending();renderEmpties();renderChrome();}
+
+const fmtDate=s=>{const d=new Date(s+"T00:00:00");return isNaN(d)?"":d.toLocaleDateString("nl-BE",{weekday:"short",day:"numeric",month:"long",year:"numeric"});};
+const daysUntil=s=>Math.round((new Date(s+"T00:00:00")-new Date(todayIso+"T00:00:00"))/864e5);
+function upcomingTreatments(){
+  const out=[];
+  state.treatments.forEach(t=>{if(t.date&&t.date>=todayIso)out.push({t,date:t.date});else if(t.next&&t.next>=todayIso)out.push({t,date:t.next,follow:true});});
+  return out.sort((a,b)=>a.date.localeCompare(b.date));
+}
+function recentAftercare(){return state.treatments.filter(t=>t.aftercare&&t.date&&t.date<=todayIso&&daysUntil(t.date)>=-7);}
+function renderTreatments(){
+  const up=upcomingTreatments();
+  $("treatNext").innerHTML=up.length?`<div class="notice info" style="margin-bottom:16px"><span><strong>Volgende afspraak:</strong> ${esc(up[0].t.type)} op ${esc(fmtDate(up[0].date))}${up[0].t.where?" bij "+esc(up[0].t.where):""}${daysUntil(up[0].date)===0?" (vandaag)":daysUntil(up[0].date)===1?" (morgen)":" (over "+daysUntil(up[0].date)+" dagen)"}</span></div>`:"";
+  const todos=state.treatments.filter(t=>!t.date);
+  const list=state.treatments.filter(t=>t.date).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+  $("treatTodo").innerHTML=todos.length?`<div class="panel"><h3>Nog in te plannen</h3><ul class="buy-list" style="margin-top:10px">${todos.map(t=>`<li class="buy-item"><span class="tag ex">te boeken</span><div style="min-width:0"><div class="pname">${esc(t.type)}</div>${t.notes?`<div class="small muted">${esc(t.notes)}</div>`:""}</div><button class="btn sm" data-edittreat="${esc(t.id)}">Datum invullen</button></li>`).join("")}</ul></div>`:"";
+  if(!list.length){$("treatList").innerHTML=`<div class="empty">${state.loaded.t?"Nog geen behandelingen. Voeg je laatste behandeling toe om bij te houden wat er gedaan is en hoe je huid reageerde.":"Laden…"}</div>`;return;}
+  const year=String(now.getFullYear());
+  const spent=list.filter(t=>String(t.date||"").startsWith(year)&&typeof t.price==="number").reduce((a,t)=>a+t.price,0);
+  $("treatList").innerHTML=(spent?`<div class="small muted">Uitgegeven aan behandelingen in ${year}: <strong class="stock">${esc(eur(spent))}</strong></div>`:"")+list.map(t=>{
+    const future=t.date>=todayIso;
+    return `<div class="promo-item treat${future?"":""}"><div style="min-width:0">
+      <div class="eyebrow">${esc(t.where||"")}${future?` · <span class="tag ex">gepland</span>`:""}</div>
+      <div class="pname">${esc(t.type)}</div>
+      ${t.notes?`<div class="small">${esc(t.notes)}</div>`:""}
+      ${t.aftercare?`<div class="small muted">Nazorg: ${esc(t.aftercare)}</div>`:""}
+      ${rulesFor(t).length?`<details class="small"><summary style="margin:4px 0">Automatische nazorg</summary><ul style="margin:0;padding-left:18px">${rulesFor(t).map(([a,b,x])=>`<li>${a<0?"Vooraf":"Dag "+a+(b>a?" tot "+b:"")}: ${esc(x)}</li>`).join("")}</ul></details>`:""}
+      ${t.next?`<div class="small muted">Volgende afspraak: ${esc(fmtDate(t.next))}</div>`:""}
+      <div class="row small" style="margin-top:4px"><button class="btn ghost sm" data-edittreat="${esc(t.id)}">Bewerken</button><button class="btn ghost sm" data-deltreat="${esc(t.id)}">Verwijderen</button></div></div>
+      <div class="when">${esc(fmtDate(t.date))}${typeof t.price==="number"?`<div class="small muted" style="font-family:var(--body);font-weight:500">${esc(eur(t.price))}</div>`:""}</div></div>`;}).join("");
+}
+function openTreatForm(t){
+  state.editTreat=t?t.id:null;$("tf-title").textContent=t?"Behandeling bewerken":"Nieuwe behandeling";
+  $("tf-type").value=t?.type||"";$("tf-date").value=t?(t.date||""):todayIso;$("tf-where").value=t?.where||"";
+  $("tf-price").value=t?.price??"";$("tf-next").value=t?.next||"";$("tf-notes").value=t?.notes||"";$("tf-after").value=t?.aftercare||"";
+  $("treatForm").hidden=false;$("tf-type").focus();
+}
+
+function renderShopping(){
+  const onList=new Set(state.shopping.map(b=>b.productId).filter(Boolean));
+  const items=[...state.shopping].sort((a,b)=>String(a.addedAt||"").localeCompare(String(b.addedAt||"")));
+  $("buyList").innerHTML=items.length?items.map(b=>{
+    const p=b.productId?prodById(b.productId):null;const pr=p?promosFor(p.id):[];
+    return `<li class="buy-item"><input type="checkbox" data-bought="${esc(b.id)}" aria-label="Gekocht"><div style="min-width:0"><div class="pname">${esc(p?(p.brand?p.brand+" ":"")+p.name:b.name)}</div>
+      <div class="row small" style="gap:4px">${hasStock(p)?`<span class="tag stock">nog ${esc(p.stock)}</span>`:""}${(p?.shops||[]).length?`<span class="muted">${esc(p.shops.join(", "))}</span>`:""}${pr.map(m=>`<span class="tag promo">Promo bij ${esc(m.shop)}${m.title?": "+esc(m.title):""}</span>`).join("")}</div></div>
+      <button class="btn ghost sm" data-unbuy="${esc(b.id)}" aria-label="Van de lijst halen">✕</button></li>`;}).join(""):`<li class="empty">${state.loaded.b?"Je boodschappenlijst is leeg.":"Laden…"}</li>`;
+  const sugg=state.products.filter(p=>p.active!==false&&!onList.has(p.id)&&(lowStock(p)||(paoInfo(p)&&paoInfo(p).cls==="warn")||(expectInfo(p)&&expectInfo(p).soon)));
+  $("buySuggestWrap").hidden=!sugg.length;
+  $("buySuggest").innerHTML=sugg.map(p=>`<li class="buy-item"><span></span><div style="min-width:0"><div class="pname">${esc((p.brand?p.brand+" ":"")+p.name)}</div><div class="small muted">${esc(lowStock(p)?(p.stock===0?"Op":"Nog maar "+p.stock+" over"):(paoInfo(p)&&paoInfo(p).cls==="warn")?paoInfo(p).txt:expectInfo(p).txt)}</div></div><button class="btn sm" data-tobuy="${esc(p.id)}">Op de lijst</button></li>`).join("");
+  const c=$("shopCount");c.hidden=!state.shopping.length;c.textContent=String(state.shopping.length);
+}
+
+function renderChrome(){
+  const n=new Set(activePromos().map(m=>m.productId)).size;
+  const chip=$("promoChip"),cnt=$("promoCount");
+  chip.hidden=!n;cnt.hidden=!n;
+  chip.textContent=n===1?"1 product in promo":n+" producten in promo";
+  cnt.textContent=String(n);
+  const ex=state.products.some(p=>p.example)||state.steps.some(s=>s.example)||state.promos.some(m=>m.example);
+  $("exampleNote").innerHTML=ex?`<div class="notice info"><span>De items met het label <span class="tag ex">voorbeeld</span> staan er alleen om te tonen hoe de app werkt. Voeg je eigen producten toe en verwijder de voorbeelden.</span><button class="btn sm" id="clearEx">Voorbeelden verwijderen</button></div>`:"";
+  const ce=$("clearEx");if(ce)ce.onclick=clearExamples;
+}
+
+function stepLi(s,day){
+  const p=prodById(s.productId);
+  const key="done:"+todayIso+":"+s.id;
+  const isToday=day===todayIdx;
+  const done=isToday&&!!ls.get(key);
+  const pr=p?promosFor(p.id):[];
+  const pao=p?paoInfo(p):null;
+  const tags=[p?`<span class="tag">${esc(catLabel(p.category))}</span>`:"",
+    pr.length?`<span class="tag promo">Promo bij ${esc(pr.map(m=>m.shop).join(", "))}</span>`:"",
+    pao&&pao.cls?`<span class="tag warn">${esc(pao.txt)}</span>`:"",
+    hasStock(p)?`<span class="tag stock${lowStock(p)?" warn":""}">nog ${esc(p.stock)}</span>`:"",
+    s.altWeek!=null?`<span class="tag">om de week</span>`:"",
+    s.rotation?`<span class="tag">masker van de week</span>`:"",
+    stepPaused(s)?`<span class="tag warn">pauzeren (nazorg)</span>`:"",
+    (s.example||p?.example)?`<span class="tag ex">voorbeeld</span>`:""].join(" ");
+  return `<li class="step${done?" done":""}">
+    ${isToday?`<input type="checkbox" data-done="${esc(key)}" data-pid="${esc(s.productId)}" ${done?"checked":""} aria-label="Gedaan">`:`<span class="ord">·</span>`}
+    <div style="min-width:0"><div class="pname">${esc(p?(p.brand?p.brand+" ":"")+p.name:"Product verwijderd")}</div>
+      ${p&&p.purpose?`<div class="purpose">${esc(p.purpose)}</div>`:""}
+      ${s.note?`<div class="purpose"><em>${esc(s.note)}</em></div>`:""}
+      <div class="row" style="gap:4px;margin-top:4px">${tags}</div></div>
+    <span></span></li>`;
+}
+function renderToday(){
+  const after=recentAftercare(),soon=upcomingTreatments().filter(u=>daysUntil(u.date)<=7);
+  const auto=activeAftercare().items;
+  $("todayTreat").innerHTML=[...auto.map(a=>`<div class="notice ${a.before?"info":"warn"}"><span><strong>${a.before?"Voor":"Nazorg"} ${esc(a.t.type)}</strong> (${esc(fmtDate(a.t.date))}): ${esc(a.txt)}</span></div>`),
+    ...(diaryDue()?[`<div class="notice info"><span>Tijd voor je wekelijkse huidfoto.</span><a class="btn sm" href="#dagboek">Naar dagboek</a></div>`]:[]),
+    ...after.map(t=>`<div class="notice warn"><span><strong>Nazorg na ${esc(t.type)}</strong> (${esc(fmtDate(t.date))}): ${esc(t.aftercare)}</span></div>`),
+    ...soon.slice(0,1).map(u=>`<div class="notice info"><span><strong>${esc(u.t.type)}</strong> ${daysUntil(u.date)===0?"vandaag":daysUntil(u.date)===1?"morgen":"over "+daysUntil(u.date)+" dagen"}${u.t.where?" bij "+esc(u.t.where):""}</span></div>`)].join("");
+  $("daybar").innerHTML=DAYS.map((d,i)=>`<button type="button" data-day="${i}" aria-pressed="${i===state.day}" title="${DAYS_LONG[i]}">${d}${i===todayIdx?"•":""}</button>`).join("");
+  ["ochtend","avond"].forEach(m=>{
+    const list=stepsFor(m,state.day);
+    $("list-"+m).innerHTML=list.length?list.map(s=>stepLi(s,state.day)).join(""):`<li class="empty">${state.loaded.s?"Geen stappen op "+DAYS_LONG[state.day]+". Voeg ze toe in Schema.":"Laden…"}</li>`;
+    $("cnt-"+m).textContent=list.length?(list.length===1?"1 stap":list.length+" stappen"):"";
+  });
+}
+
+function renderWeek(){
+  let h=`<thead><tr><th>Stap</th>${DAYS.map((d,i)=>`<th class="${i===todayIdx?"today-col":""}">${d}</th>`).join("")}<th><span class="sr" style="position:absolute;left:-9999px">Acties</span></th></tr></thead><tbody>`;
+  ["ochtend","avond"].forEach(m=>{
+    const list=stepsFor(m,null);
+    h+=`<tr class="group"><td colspan="9">${m==="ochtend"?"Ochtend":"Avond"}</td></tr>`;
+    if(!list.length)h+=`<tr><td colspan="9" class="empty" style="padding-left:14px">Nog geen stappen.</td></tr>`;
+    list.forEach((s,idx)=>{
+      const p=prodById(s.productId);
+      h+=`<tr><td><span class="ord">${idx+1}.</span> <strong>${esc(p?p.name:"Product verwijderd")}</strong>${p?` <span class="small muted">${esc(catLabel(p.category))}</span>`:""}${s.altWeek!=null?` <span class="tag">${s.altWeek===isoWeek(now)%2?"deze week":"volgende week"}</span>`:""}${s.rotation?` <span class="tag${rotationLabel(s)==="deze week"?" ex":""}">${esc(rotationLabel(s))}</span>`:""}${s.example?` <span class="tag ex">voorbeeld</span>`:""}</td>`+
+        DAYS.map((d,i)=>`<td class="${i===todayIdx?"today-col":""}"><button class="dot ${m==="ochtend"?"mo":"ev"}" data-toggle="${esc(s.id)}" data-d="${i}" aria-pressed="${(s.days||[]).includes(i)}" aria-label="${esc((p?p.name:"")+" op "+DAYS_LONG[i])}"></button></td>`).join("")+
+        `<td style="white-space:nowrap"><button class="btn ghost sm" data-up="${esc(s.id)}" aria-label="Hoger" ${idx===0?"disabled":""}>↑</button><button class="btn ghost sm" data-down="${esc(s.id)}" aria-label="Lager" ${idx===list.length-1?"disabled":""}>↓</button><button class="btn ghost sm" data-delstep="${esc(s.id)}" aria-label="Verwijderen">✕</button></td></tr>`;
+    });
+  });
+  $("weekTable").innerHTML=h+"</tbody>";
+}
+
+function renderProducts(){
+  const used=new Set(state.steps.map(s=>s.productId));
+  const filters=[["actief","In gebruik"],["promo","In promo"],["alle","Alle"]];
+  $("prodFilters").innerHTML=filters.map(([k,l])=>`<button type="button" data-filter="${k}" aria-pressed="${state.filter===k}">${l}</button>`).join("");
+  let list=[...state.products].sort((a,b)=>catOrder(a.category)-catOrder(b.category)||String(a.name).localeCompare(String(b.name)));
+  if(state.filter==="actief")list=list.filter(p=>p.active!==false);
+  if(state.filter==="promo")list=list.filter(p=>promosFor(p.id).length);
+  if(!list.length){$("prodCards").innerHTML=`<div class="empty">${state.loaded.p?(state.filter==="promo"?"Geen van je producten staat nu in promo.":"Nog geen producten. Voeg je eerste product toe met de knop hierboven."):"Laden…"}</div>`;return;}
+  $("prodCards").innerHTML=list.map(p=>{
+    const pr=promosFor(p.id),pao=paoInfo(p);
+    const mo=state.steps.filter(s=>s.productId===p.id).map(s=>s.moment);
+    return `<article class="card${p.active===false?" inactive":""}">
+      <div><div class="brand">${esc(p.brand||"")}</div><h3>${esc(p.name)}</h3></div>
+      <div class="meta"><span class="tag">${esc(catLabel(p.category))}</span>
+        ${mo.includes("ochtend")?`<span class="tag">ochtend</span>`:""}${mo.includes("avond")?`<span class="tag">avond</span>`:""}
+        ${!used.has(p.id)&&p.active!==false?`<span class="tag">niet in schema</span>`:""}
+        ${p.active===false?`<span class="tag">niet meer in gebruik</span>`:""}
+        ${p.example?`<span class="tag ex">voorbeeld</span>`:""}${p.prescribed?`<span class="tag ex">advies ${esc(p.prescribed)}</span>`:""}</div>
+      ${p.purpose?`<div><span class="eyebrow">Waarvoor</span><div>${esc(p.purpose)}</div></div>`:""}
+      ${pr.map(m=>`<div class="tag promo" style="white-space:normal">${esc(m.shop)}: ${esc(m.title||"promo")}${typeof m.promoPrice==="number"?" · "+esc(eur(m.promoPrice)):""}</div>`).join("")}
+      ${(p.actives||[]).length?`<div class="meta">${p.actives.map(a=>`<span class="tag">${esc(actLabel(a))}</span>`).join("")}</div>`:""}
+      ${hasStock(p)?`<div class="small"><span class="tag stock${lowStock(p)?" warn":""}">Voorraad: ${esc(p.stock)}</span></div>`:""}
+      <div class="small muted">${[p.price?eur(Number(p.price))+" normaal":"",(p.shops||[]).length?"koop je bij "+(p.shops||[]).join(", "):"",pao?pao.txt:"",p.notes||""].filter(Boolean).map(esc).join(" · ")}</div>
+      ${expectInfo(p)?`<div class="small"><span class="tag${expectInfo(p).soon?" warn":""}">${esc(expectInfo(p).txt)}</span></div>`:""}
+      ${safeUrl(p.url)?`<a class="small" style="color:var(--accent);font-weight:600" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">Bekijk in de webshop</a>`:""}
+      <div class="acts"><button class="btn sm" data-edit="${esc(p.id)}">Bewerken</button><button class="btn sm" data-sched="${esc(p.id)}">In schema zetten</button>${state.shopping.some(b=>b.productId===p.id)?`<span class="tag">op boodschappenlijst</span>`:`<button class="btn sm" data-tobuy="${esc(p.id)}">Op boodschappenlijst</button>`}<span data-emptywrap="${esc(p.id)}"><button class="btn sm" data-empty="${esc(p.id)}">Opgebruikt</button></span><span data-delwrap="${esc(p.id)}"><button class="btn sm ghost" data-delprod="${esc(p.id)}">Verwijderen</button></span></div>
+    </article>`;}).join("");
+}
+
+function promoItem(m,old){
+  const p=prodById(m.productId);const u=safeUrl(m.url);
+  return `<div class="promo-item${old?" old":""}">
+    <div style="min-width:0"><div class="eyebrow">${esc(m.shop)}${m.example?` · <span class="tag ex">voorbeeld</span>`:""}</div>
+      <div class="pname">${esc(p?(p.brand?p.brand+" ":"")+p.name:"Onbekend product")}</div>
+      <div class="small">${esc(m.title||"")}${m.validUntil?` <span class="muted">· t.e.m. ${esc(new Date(m.validUntil+"T00:00:00").toLocaleDateString("nl-BE",{day:"numeric",month:"short"}))}</span>`:""}</div>
+      <div class="row small" style="margin-top:4px">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">Bekijk aanbieding</a>`:""}<span class="muted">${m.source==="lijst"?"uit de weeklijst":"zelf toegevoegd"}${m.foundAt?" op "+esc(new Date(m.foundAt).toLocaleDateString("nl-BE",{day:"numeric",month:"short"})):""}</span><button class="btn ghost sm" data-delpromo="${esc(m.id)}">Verwijderen</button></div></div>
+    <div class="price">${typeof m.regularPrice==="number"?`<s>${esc(eur(m.regularPrice))}</s>`:""}${typeof m.promoPrice==="number"?esc(eur(m.promoPrice)):""}</div></div>`;
+}
+function renderPromos(){
+  const act=activePromos().sort((a,b)=>String(a.validUntil||"9").localeCompare(String(b.validUntil||"9")));
+  const old=state.promos.filter(m=>m.validUntil&&m.validUntil<todayIso).sort((a,b)=>String(b.validUntil).localeCompare(String(a.validUntil)));
+  $("promoActive").innerHTML=act.length?act.map(m=>promoItem(m,false)).join(""):`<div class="empty">${state.loaded.m?"Er staan nu geen promoties op je producten.":"Laden…"}</div>`;
+  $("oldWrap").hidden=!old.length;$("oldSummary").textContent="Verlopen promoties ("+old.length+")";
+  $("promoOld").innerHTML=old.map(m=>promoItem(m,true)).join("");
+  const lc=state.promoUpdated;
+  $("lastCheck").textContent=lc?"Promolijst bijgewerkt op "+new Date(lc).toLocaleString("nl-BE",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+".":(state.promoListError?"De promolijst kon niet geladen worden. Ben je online?":"De promolijst wordt geladen…");
+  $("shopChips").innerHTML=shops().map(s=>`<label>${esc(s)} <button type="button" class="btn ghost sm" style="padding:0 2px" data-rmshop="${esc(s)}" aria-label="${esc(s)} verwijderen">✕</button></label>`).join("");
+  $("shopList").innerHTML=shops().map(s=>`<option value="${esc(s)}">`).join("");
+}
+
+/* ---------- forms ---------- */
+function fillProductSelect(sel,selected){
+  const list=[...state.products].filter(p=>p.active!==false||p.id===selected).sort((a,b)=>catOrder(a.category)-catOrder(b.category));
+  sel.innerHTML=list.length?list.map(p=>`<option value="${esc(p.id)}"${p.id===selected?" selected":""}>${esc((p.brand?p.brand+" – ":"")+p.name)} (${esc(catLabel(p.category))})</option>`).join(""):`<option value="">Voeg eerst een product toe</option>`;
+}
+$("pf-cat").innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("");
+$("sf-days").innerHTML=DAYS.map((d,i)=>`<label><input type="checkbox" value="${i}" checked> ${d}</label>`).join("");
+
+function openProdForm(p){
+  state.editProd=p?p.id:null;
+  $("pf-title").textContent=p?"Product bewerken":"Nieuw product";
+  $("pf-name").value=p?.name||"";$("pf-brand").value=p?.brand||"";$("pf-cat").value=p?.category||"serum";
+  $("pf-price").value=p?.price??"";$("pf-opened").value=p?.opened||"";$("pf-pao").value=p?.pao??"";$("pf-stock").value=p?.stock??"";
+  $("pf-purpose").value=p?.purpose||"";$("pf-notes").value=p?.notes||"";$("pf-active").checked=p?p.active!==false:true;
+  const mine=new Set(p?.shops||[]);
+  $("pf-shops").innerHTML=shops().map(s=>`<label><input type="checkbox" value="${esc(s)}"${mine.has(s)?" checked":""}> ${esc(s)}</label>`).join("");
+  const acts=new Set(p?.actives||[]);
+  $("pf-actives").innerHTML=ACTIVES.map(([k,l])=>`<label><input type="checkbox" value="${k}"${acts.has(k)?" checked":""}> ${esc(l)}</label>`).join("");
+  $("prodForm").hidden=false;$("pf-name").focus();
+}
+$("addProdBtn").onclick=()=>openProdForm(null);
+$("pf-cancel").onclick=()=>{$("prodForm").hidden=true;};
+$("prodFormEl").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const num=v=>v===""?null:Number(v);
+  const body={name:$("pf-name").value.trim(),brand:$("pf-brand").value.trim(),category:$("pf-cat").value,
+    price:num($("pf-price").value),opened:$("pf-opened").value||null,pao:num($("pf-pao").value),stock:num($("pf-stock").value),
+    purpose:$("pf-purpose").value.trim(),notes:$("pf-notes").value.trim(),active:$("pf-active").checked,
+    shops:[...$("pf-shops").querySelectorAll("input:checked")].map(i=>i.value),
+    actives:[...$("pf-actives").querySelectorAll("input:checked")].map(i=>i.value)};
+  if(!body.name)return;
+  const old=state.editProd?prodById(state.editProd):null;
+  if(old){body.createdAt=old.createdAt||new Date().toISOString();}else body.createdAt=new Date().toISOString();
+  await write(()=>state.editProd?db.collection("products").doc(state.editProd).set(body):db.collection("products").add(body),"Product opgeslagen.");
+  $("prodForm").hidden=true;
+});
+
+function openStepForm(pid){
+  if(!state.products.length){location.hash="#producten";openProdForm(null);return;}
+  fillProductSelect($("sf-product"),pid);
+  const p=pid&&prodById(pid);
+  $("sf-moment").value=p&&p.category==="spf"?"ochtend":(p&&p.category==="retinoide"?"avond":"ochtend");
+  $("sf-note").value="";
+  $("sf-days").querySelectorAll("input").forEach(i=>i.checked=true);
+  $("stepForm").hidden=false;
+}
+$("addStepBtn").onclick=()=>openStepForm(null);
+$("sf-cancel").onclick=()=>{$("stepForm").hidden=true;};
+$("stepFormEl").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const pid=$("sf-product").value;if(!pid)return;
+  const moment=$("sf-moment").value;const p=prodById(pid);
+  const existing=stepsFor(moment,null);
+  // place by layering order (thin to thick), then renumber
+  const co=catOrder(p?.category);
+  let pos=existing.findIndex(s=>catOrder(prodById(s.productId)?.category)>co);if(pos<0)pos=existing.length;
+  const prev=existing[pos-1]?.order??0,next=existing[pos]?.order;
+  const order=next==null?prev+10:(prev+next)/2;
+  const body={productId:pid,moment,order,days:[...$("sf-days").querySelectorAll("input:checked")].map(i=>Number(i.value)),note:$("sf-note").value.trim()};
+  await write(()=>db.collection("steps").add(body),"Stap toegevoegd.");
+  $("stepForm").hidden=true;
+});
+
+function openPromoForm(){fillProductSelect($("mf-product"),null);["mf-shop","mf-title","mf-price","mf-until","mf-url"].forEach(i=>$(i).value="");$("promoForm").hidden=false;}
+$("addPromoBtn").onclick=openPromoForm;
+$("mf-cancel").onclick=()=>{$("promoForm").hidden=true;};
+$("promoFormEl").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const pid=$("mf-product").value;if(!pid)return;
+  const p=prodById(pid);
+  const body={productId:pid,shop:$("mf-shop").value.trim(),title:$("mf-title").value.trim(),
+    promoPrice:$("mf-price").value===""?null:Number($("mf-price").value),regularPrice:p&&p.price?Number(p.price):null,
+    validUntil:$("mf-until").value||null,url:$("mf-url").value.trim(),source:"manual",foundAt:new Date().toISOString()};
+  await write(()=>db.collection("promos").add(body),"Promo opgeslagen.");
+  $("promoForm").hidden=true;
+});
+$("addTreatBtn").onclick=()=>openTreatForm(null);
+$("tf-cancel").onclick=()=>{$("treatForm").hidden=true;};
+$("treatFormEl").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const body={type:$("tf-type").value.trim(),date:$("tf-date").value,where:$("tf-where").value.trim(),
+    price:$("tf-price").value===""?null:Number($("tf-price").value),next:$("tf-next").value||null,
+    notes:$("tf-notes").value.trim(),aftercare:$("tf-after").value.trim()};
+  if(!body.type)return;
+  if(!body.date){body.date=null;body.todo=true;}else body.todo=false;
+  await write(()=>state.editTreat?db.collection("treatments").doc(state.editTreat).set(body):db.collection("treatments").add(body),"Behandeling opgeslagen.");
+  $("treatForm").hidden=true;
+});
+$("buyAdd").addEventListener("submit",async e=>{
+  e.preventDefault();const v=$("buyNew").value.trim();if(!v)return;
+  await write(()=>db.collection("shopping").add({name:v,productId:null,addedAt:new Date().toISOString()}));$("buyNew").value="";
+});
+$("shopAdd").addEventListener("submit",async e=>{
+  e.preventDefault();const v=$("shopNew").value.trim();if(!v)return;
+  const list=shops();if(list.some(s=>s.toLowerCase()===v.toLowerCase()))return;
+  await saveSettings({shops:[...list,v]});$("shopNew").value="";
+});
+async function saveSettings(patch){
+  const body=Object.assign({},state.settings||{shops:DEFAULT_SHOPS},patch);
+  await write(()=>db.doc("settings/main").set(body),"Opgeslagen.");
+}
+
+/* ---------- clicks ---------- */
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button,input");if(!t)return;
+  const d=t.dataset;
+  if(d.day!=null){state.day=Number(d.day);renderToday();return;}
+  if(d.filter){state.filter=d.filter;renderProducts();return;}
+  if(t.id==="promoChip"){location.hash="#promoties";return;}
+  if(d.done){
+    ls.set(d.done,t.checked);t.closest(".step").classList.toggle("done",t.checked);
+    const p=prodById(d.pid);
+    if(hasStock(p)){const ns=Math.max(0,p.stock+(t.checked?-1:1));await write(()=>db.collection("products").doc(p.id).update({stock:ns}),t.checked?`${p.name}: nog ${ns} over.`:null);}
+    return;
+  }
+  if(d.tobuy){
+    if(state.shopping.some(b=>b.productId===d.tobuy))return;
+    const p=prodById(d.tobuy);
+    await write(()=>db.collection("shopping").add({productId:d.tobuy,name:p?p.name:"",addedAt:new Date().toISOString()}),"Op je boodschappenlijst gezet.");return;
+  }
+  if(d.edittreat){openTreatForm(state.treatments.find(x=>x.id===d.edittreat));window.scrollTo({top:0});return;}
+  if(d.deltreat){
+    t.outerHTML=`<span class="small">Zeker?</span> <button class="btn sm danger" data-deltreatok="${esc(d.deltreat)}">Ja, verwijder</button> <button class="btn sm" data-deltreatno="1">Nee</button>`;return;
+  }
+  if(d.deltreatno){renderTreatments();return;}
+  if(d.deltreatok){await write(()=>db.collection("treatments").doc(d.deltreatok).delete(),"Behandeling verwijderd.");return;}
+  if(d.unbuy){await write(()=>db.collection("shopping").doc(d.unbuy).delete());return;}
+  if(d.bought){
+    const b=state.shopping.find(x=>x.id===d.bought);if(!b)return;const p=b.productId&&prodById(b.productId);
+    await write(async()=>{if(hasStock(p))await db.collection("products").doc(p.id).update({stock:p.stock+1});
+      await db.collection("purchases").add({productId:p?p.id:null,name:p?p.name:b.name,price:p&&typeof p.price==="number"?p.price:null,shop:"",date:todayIso});
+      await db.collection("shopping").doc(b.id).delete();},"Afgevinkt en bij je uitgaven gezet.");return;
+  }
+  if(d.toggle){
+    const s=state.steps.find(x=>x.id===d.toggle);if(!s)return;const i=Number(d.d);
+    const days=new Set(s.days||[]);days.has(i)?days.delete(i):days.add(i);
+    await write(()=>db.collection("steps").doc(s.id).update({days:[...days].sort()}));return;
+  }
+  if(d.up||d.down){
+    const s=state.steps.find(x=>x.id===(d.up||d.down));if(!s)return;
+    const list=stepsFor(s.moment,null);const i=list.indexOf(s);const j=d.up?i-1:i+1;if(j<0||j>=list.length)return;
+    const o=list[j];
+    await write(async()=>{await db.collection("steps").doc(s.id).update({order:o.order??j});await db.collection("steps").doc(o.id).update({order:s.order??i});});return;
+  }
+  if(d.delstep){await write(()=>db.collection("steps").doc(d.delstep).delete(),"Stap verwijderd.");return;}
+  if(d.edit){openProdForm(prodById(d.edit));window.scrollTo({top:0});return;}
+  if(d.sched){location.hash="#schema";openStepForm(d.sched);return;}
+  if(d.delprod){
+    const w=document.querySelector(`[data-delwrap="${CSS.escape(d.delprod)}"]`);
+    w.innerHTML=`<span class="small">Zeker?</span> <button class="btn sm danger" data-delprodok="${esc(d.delprod)}">Ja, verwijder</button> <button class="btn sm" data-delprodno="1">Nee</button>`;return;
+  }
+  if(d.delprodno){renderProducts();return;}
+  if(d.delprodok){
+    const id=d.delprodok;
+    await write(async()=>{
+      for(const s of state.steps.filter(s=>s.productId===id))await db.collection("steps").doc(s.id).delete();
+      for(const m of state.promos.filter(m=>m.productId===id))await db.collection("promos").doc(m.id).delete();
+      await db.collection("products").doc(id).delete();
+    },"Product verwijderd.");return;
+  }
+  if(d.delpromo){if(d.delpromo.startsWith("lijst:")){const h=new Set(ls.get("hiddenPromos")||[]);h.add(d.delpromo);ls.set("hiddenPromos",[...h]);render();return;}await write(()=>db.collection("promos").doc(d.delpromo).delete(),"Promo verwijderd.");return;}
+  if(d.rmshop){await saveSettings({shops:shops().filter(s=>s!==d.rmshop)});return;}
+});
+
+async function clearExamples(){
+  await write(async()=>{
+    for(const m of state.promos.filter(m=>m.example))await db.collection("promos").doc(m.id).delete();
+    for(const s of state.steps.filter(s=>s.example))await db.collection("steps").doc(s.id).delete();
+    for(const p of state.products.filter(p=>p.example))await db.collection("products").doc(p.id).delete();
+  },"Voorbeelden verwijderd.");
+}
+
+let toastTimer;
+async function write(fn,okMsg){
+  if(!db){setStatus("Opslaan lukt niet: de gegevensopslag is niet beschikbaar in deze weergave.","warn");return;}
+  try{await fn();if(okMsg){setStatus(esc(okMsg));clearTimeout(toastTimer);toastTimer=setTimeout(()=>setStatus(""),2500);}}
+  catch(err){
+    const c=err&&err.code;
+    setStatus(c==="invalid_argument"?"Opslaan lukt niet: je hebt alleen leesrechten op deze pagina.":c==="quota_exceeded"?"De opslag is vol. Verwijder oude promoties of producten.":"Opslaan is niet gelukt. Probeer het zo meteen opnieuw.","warn");
+  }
+}
+
+/* ---------- werkstoffen & ingrediëntencheck ---------- */
+const ACTIVES=[["retinol","Retinol / retinoïde"],["aha","AHA (glycol-, melkzuur)"],["bha","BHA (salicylzuur)"],["pha","PHA (gluconolacton)"],["vitc","Vitamine C"],["bp","Benzoylperoxide"],["niacinamide","Niacinamide"],["peptiden","Peptiden"],["hyaluron","Hyaluronzuur"],["ceramiden","Ceramiden"]];
+const actLabel=k=>(ACTIVES.find(a=>a[0]===k)||[k,k])[1];
+const STRONG=["retinol","aha","bha","pha","vitc","bp"];
+const CONFLICTS=[
+  [["retinol"],["aha","bha","pha"],"Retinol en een zuur in dezelfde routine kan je huid irriteren. Gebruik ze op verschillende avonden."],
+  [["retinol"],["vitc"],"Vitamine C en retinol gaan beter apart: vitamine C 's ochtends, retinol 's avonds."],
+  [["retinol"],["bp"],"Benzoylperoxide kan retinol minder werkzaam maken. Gebruik ze op verschillende momenten."],
+  [["vitc"],["bp"],"Benzoylperoxide kan vitamine C afbreken. Gebruik ze op verschillende momenten."],
+  [["aha"],["bha"],"Twee zuren in één routine is vaak te veel voor je huidbarrière."],
+  [["vitc"],["aha","bha"],"Vitamine C samen met een zuur kan prikken. Wissel af als je huid gevoelig reageert."]
+];
+function productActives(p){const a=new Set(Array.isArray(p?.actives)?p.actives:[]);if(p?.category==="retinoide")a.add("retinol");return a;}
+function ingredientWarnings(){
+  const out=new Map();
+  ["ochtend","avond"].forEach(m=>{
+    for(let day=0;day<7;day++){
+      const steps=stepsFor(m,day);const prods=steps.map(s=>prodById(s.productId)).filter(p=>p&&p.category!=="reiniger");
+      CONFLICTS.forEach(([a,b,msg])=>{
+        const pa=prods.filter(p=>a.some(x=>productActives(p).has(x))),pb=prods.filter(p=>b.some(x=>productActives(p).has(x)));
+        const pair=pa.flatMap(x=>pb.filter(y=>y.id!==x.id||a.some(k=>b.includes(k))).map(y=>[x,y])).find(([x,y])=>x.id!==y.id);
+        if(pair){const key=msg+m;const e=out.get(key)||{msg,moment:m,names:pair.map(p=>p.name),days:[]};e.days.push(DAYS[day]);out.set(key,e);}
+      });
+      if(m==="ochtend"){
+        const strong=prods.filter(p=>["retinol","aha","bha"].some(x=>productActives(p).has(x)));
+        if(strong.length&&!prods.some(p=>p.category==="spf")){const key="spf";const e=out.get(key)||{msg:"Je gebruikt 's ochtends een zuur of retinol zonder zonnecrème in dezelfde routine. Voeg SPF toe.",moment:m,names:strong.map(p=>p.name),days:[]};e.days.push(DAYS[day]);out.set(key,e);}
+      }
+    }
+  });
+  return [...out.values()];
+}
+function renderWarnings(){
+  const w=ingredientWarnings();
+  $("ingWarn").innerHTML=w.length?w.map(x=>`<div class="notice warn"><span><strong>${esc(x.names.join(" + "))}</strong> (${esc(x.moment)}, ${esc(x.days.join(" "))}): ${esc(x.msg)}</span></div>`).join(""):
+    (state.products.some(p=>Array.isArray(p.actives)&&p.actives.length)?`<div class="notice info"><span>Ingrediëntencheck: je producten gaan goed samen.</span></div>`:"");
+}
+
+/* ---------- automatische nazorg ---------- */
+const TREAT_RULES=[
+  {match:/microneedl/i,rules:[[-3,-1,"Stop 3 dagen vooraf met retinol en zuren."],[0,1,"Geen make-up de eerste 24 uur. Alleen milde reiniger, crème en SPF."],[0,2,"Geen sport, sauna of zwembad."],[0,7,"Geen actieve stoffen (retinol, zuren, vitamine C)."],[0,14,"Extra zonbescherming: SPF 50 en zon vermijden."]]},
+  {match:/laser/i,rules:[[-14,-1,"Vermijd zon en zelfbruiner voor je laserbehandeling."],[-3,-1,"Stop 3 dagen vooraf met retinol en zuren."],[0,2,"Houd je huid koel: geen hete douche, sauna of sport."],[0,7,"Geen actieve stoffen (retinol, zuren, vitamine C)."],[0,14,"Extra zonbescherming: SPF 50 en zon vermijden."]]},
+  {match:/peel/i,rules:[[-5,-1,"Stop 5 dagen vooraf met retinol en zuren."],[0,7,"Geen actieve stoffen en niet aan vervellende huid trekken."],[0,14,"Extra zonbescherming: SPF 50 en zon vermijden."]]},
+  {match:/hydrafacial/i,rules:[[0,0,"Geen make-up de eerste uren na je HydraFacial."],[0,2,"Geen actieve stoffen (retinol, zuren)."]]}
+];
+function rulesFor(t){const r=TREAT_RULES.find(x=>x.match.test(t.type||""));return r?r.rules:[];}
+function activeAftercare(){
+  const out=[];let pause=false;
+  state.treatments.forEach(t=>{if(!t.date)return;const off=-daysUntil(t.date);
+    rulesFor(t).forEach(([a,b,txt])=>{if(off>=a&&off<=b){out.push({t,txt,before:off<0});if(/actieve stoffen|retinol en zuren/i.test(txt))pause=true;}});});
+  return {items:out,pause};
+}
+function stepPaused(s){const p=prodById(s.productId);return activeAftercare().pause&&[...productActives(p)].some(x=>STRONG.includes(x));}
+
+/* ---------- dagboek ---------- */
+function lastTreatmentBefore(date){return state.treatments.filter(t=>t.date&&t.date<=date).sort((a,b)=>b.date.localeCompare(a.date))[0];}
+function renderDiary(){
+  const list=[...state.diary].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  $("diaryList").innerHTML=list.length?list.map(e=>{
+    const t=lastTreatmentBefore(e.date);const dd=t?Math.round((new Date(e.date+"T00:00:00")-new Date(t.date+"T00:00:00"))/864e5):null;
+    const src=Photos.src(e.photoId,renderDiary);
+    return `<article class="diary-card">${src?`<img src="${esc(src)}" alt="Huidfoto van ${esc(fmtDate(e.date))}" loading="lazy">`:`<div class="nophoto">Geen foto</div>`}
+      <div class="diary-body"><div class="eyebrow">${esc(fmtDate(e.date))}</div>
+      ${e.mood?`<div class="mood" aria-label="Huidgevoel ${esc(e.mood)} op 5">${"●".repeat(Math.max(0,Math.min(5,e.mood)))}<span class="muted">${"●".repeat(5-Math.max(0,Math.min(5,e.mood)))}</span></div>`:""}
+      ${t&&dd!=null&&dd<=60?`<div class="small muted">${dd===0?"Dag van":dd+" dagen na"} ${esc(t.type)}</div>`:""}
+      ${e.note?`<div class="small">${esc(e.note)}</div>`:""}
+      <div><button class="btn ghost sm" data-deldiary="${esc(e.id)}">Verwijderen</button></div></div></article>`;}).join(""):`<div class="empty">${state.loaded.d?"Nog geen dagboek. Neem elke week een foto in hetzelfde licht, dan zie je wat je behandelingen en producten doen.":"Laden…"}</div>`;
+}
+function diaryDue(){const last=[...state.diary].map(e=>e.date).sort().pop();return state.loaded.d&&(!last||daysUntil(last)<=-7);}
+async function shrinkImage(file){
+  try{const bmp=await createImageBitmap(file);const s=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+    const c=document.createElement("canvas");c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",0.85));}catch(e){return file;}
+}
+$("addDiaryBtn").onclick=()=>{$("df-date").value=todayIso;$("df-note").value="";$("df-photo").value="";$("df-mood").value="3";$("diaryForm").hidden=false;};
+$("df-cancel").onclick=()=>{$("diaryForm").hidden=true;};
+$("diaryFormEl").addEventListener("submit",async e=>{
+  e.preventDefault();const btn=e.submitter;if(btn)btn.disabled=true;
+  try{
+    let photoId=null;const f=$("df-photo").files[0];
+    if(f){try{photoId=await Photos.put(await shrinkImage(f));}catch(err){setStatus("De foto kon niet opgeslagen worden. Je notitie wordt wel bewaard.","warn");}}
+    await write(()=>db.collection("diary").add({date:$("df-date").value||todayIso,note:$("df-note").value.trim(),mood:Number($("df-mood").value)||null,photoId}),"Dagboek bijgewerkt.");
+    $("diaryForm").hidden=true;
+  }finally{if(btn)btn.disabled=false;}
+});
+
+/* ---------- uitgaven ---------- */
+const MONTHS=["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
+function renderSpending(){
+  const months=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:MONTHS[d.getMonth()],prod:0,treat:0});}
+  const byKey=Object.fromEntries(months.map(m=>[m.key,m]));
+  state.purchases.forEach(p=>{const m=byKey[String(p.date||"").slice(0,7)];if(m&&typeof p.price==="number")m.prod+=p.price;});
+  state.treatments.forEach(t=>{const m=byKey[String(t.date||"").slice(0,7)];if(m&&typeof t.price==="number"&&t.date<=todayIso)m.treat+=t.price;});
+  const max=Math.max(1,...months.map(m=>m.prod+m.treat));
+  $("spendChart").innerHTML=months.map(m=>`<div class="bar-col"><div class="bar-val">${m.prod+m.treat?esc(Math.round(m.prod+m.treat)):""}</div><div class="bar" style="height:${Math.round((m.prod+m.treat)/max*120)}px"><span class="seg t" style="flex:${m.treat}"></span><span class="seg p" style="flex:${m.prod}"></span></div><div class="bar-lab">${m.label}</div></div>`).join("");
+  const cur=months[5];
+  $("spendSum").innerHTML=`<div><div class="eyebrow">Deze maand</div><div class="big">${esc(eur(cur.prod+cur.treat))}</div></div><div><div class="eyebrow">Producten</div><div>${esc(eur(cur.prod))}</div></div><div><div class="eyebrow">Behandelingen</div><div>${esc(eur(cur.treat))}</div></div>`;
+  const list=[...state.purchases].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,30);
+  $("purchList").innerHTML=list.length?list.map(p=>`<li class="buy-item"><span class="small muted stock">${esc(p.date?new Date(p.date+"T00:00:00").toLocaleDateString("nl-BE",{day:"numeric",month:"short"}):"")}</span><div style="min-width:0"><div class="pname">${esc(p.name)}</div><div class="small muted">${esc(p.shop||"")}</div></div><div class="row"><span class="stock">${typeof p.price==="number"?esc(eur(p.price)):`<button class="btn sm" data-setprice="${esc(p.id)}">Prijs invullen</button>`}</span><button class="btn ghost sm" data-delpurch="${esc(p.id)}" aria-label="Verwijderen">✕</button></div></li>`).join(""):`<li class="empty">${state.loaded.u?"Nog geen aankopen. Vink iets af op je boodschappenlijst of voeg hier een aankoop toe.":"Laden…"}</li>`;
+}
+$("addPurchBtn").onclick=()=>{fillProductSelect($("uf-product"),null);$("uf-product").insertAdjacentHTML("afterbegin",`<option value="">Ander product</option>`);$("uf-product").value="";$("uf-name").value="";$("uf-price").value="";$("uf-shop").value="";$("uf-date").value=todayIso;$("purchForm").hidden=false;};
+$("uf-cancel").onclick=()=>{$("purchForm").hidden=true;};
+$("uf-product").onchange=()=>{const p=prodById($("uf-product").value);if(p){$("uf-name").value=p.name;if(p.price!=null&&$("uf-price").value==="")$("uf-price").value=p.price;}};
+$("purchFormEl").addEventListener("submit",async e=>{
+  e.preventDefault();const pid=$("uf-product").value||null;const name=$("uf-name").value.trim()||(prodById(pid)?.name)||"";if(!name)return;
+  await write(()=>db.collection("purchases").add({productId:pid,name,price:$("uf-price").value===""?null:Number($("uf-price").value),shop:$("uf-shop").value.trim(),date:$("uf-date").value||todayIso}),"Aankoop opgeslagen.");
+  $("purchForm").hidden=true;
+});
+
+/* ---------- herinneringen (agenda-bestand) ---------- */
+function icsEscape(s){return String(s).replace(/[\\,;]/g,m=>"\\"+m).replace(/\n/g,"\\n");}
+function buildIcs(){
+  const r=state.settings?.reminders||{evening:"21:30",mask:"20:00"};
+  const hm=s=>String(s||"21:30").replace(":","")+"00";
+  const start=todayIso.replace(/-/g,"");
+  const nextDow=dow=>{const d=dateForDay(dow);if(d<new Date(todayIso+"T00:00:00"))d.setDate(d.getDate()+7);return iso(d).replace(/-/g,"");};
+  const ev=(uid,dt,summary,rrule,desc)=>["BEGIN:VEVENT","UID:"+uid+"@mijn-huidroutine","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART;TZID=Europe/Brussels:"+dt,"DURATION:PT15M",rrule?"RRULE:"+rrule:"","SUMMARY:"+icsEscape(summary),desc?"DESCRIPTION:"+icsEscape(desc):"","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEscape(summary),"TRIGGER:PT0M","END:VALARM","END:VEVENT"].filter(Boolean);
+  const eveSteps=stepsFor("avond",null).filter(s=>!s.rotation&&(s.days||[]).length===7).map(s=>prodById(s.productId)?.name).filter(Boolean);
+  let lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Mijn huidroutine//NL","CALSCALE:GREGORIAN"];
+  lines=lines.concat(ev("avond",start+"T"+hm(r.evening),"Avondroutine",`FREQ=DAILY`,eveSteps.join(", ")));
+  const maskDays=[...new Set(state.steps.filter(s=>s.rotation==="masker").flatMap(s=>s.days||[]))];
+  maskDays.forEach(d=>{lines=lines.concat(ev("masker-"+d,nextDow(d)+"T"+hm(r.mask),"Masker van de week","FREQ=WEEKLY","Kijk in je app welk masker deze week aan de beurt is."));});
+  state.steps.filter(s=>!s.rotation&&prodById(s.productId)?.category==="oog"&&(s.days||[]).length<7).forEach(s=>(s.days||[]).forEach(d=>{lines=lines.concat(ev("oog-"+s.id+"-"+d,nextDow(d)+"T"+hm(r.mask),prodById(s.productId).name,"FREQ=WEEKLY",""));}));
+  lines=lines.concat(ev("dagboek",nextDow(6)+"T1000","Huidfoto voor je dagboek","FREQ=WEEKLY","Neem een foto in hetzelfde licht als vorige week."));
+  state.treatments.filter(t=>t.date&&t.date>=todayIso).forEach(t=>{const d=t.date.replace(/-/g,"");lines=lines.concat(["BEGIN:VEVENT","UID:beh-"+t.id+"@mijn-huidroutine","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART;VALUE=DATE:"+d,"SUMMARY:"+icsEscape(t.type),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEscape(t.type+" morgen"),"TRIGGER:-PT6H","END:VALARM","END:VEVENT"]);});
+  lines.push("END:VCALENDAR");
+  return lines.map(l=>l.length>74?l.match(/.{1,74}/g).join("\r\n "):l).join("\r\n");
+}
+$("icsBtn").onclick=async()=>{
+  try{await saveFile("huidroutine-herinneringen.ics",new Blob([buildIcs()],{type:"text/calendar"}));setStatus("Agenda-bestand klaar. Open het om de herinneringen in je agenda te zetten.");}
+  catch(err){setStatus("Het bestand is niet opgeslagen.","warn");}
+};
+
+/* ---------- wat ontbreekt er? ---------- */
+function concerns(){return Array.isArray(state.settings?.skinConcerns)?state.settings.skinConcerns:[];}
+function recommendations(){
+  const used=new Set(state.steps.map(s=>s.productId));
+  const inRoutine=(cat,m)=>state.steps.some(s=>(!m||s.moment===m)&&prodById(s.productId)?.category===cat&&prodById(s.productId)?.active!==false);
+  const has=k=>state.products.some(p=>used.has(p.id)&&p.active!==false&&productActives(p).has(k));
+  const c=concerns(),red=c.some(x=>/couperose|roodheid/i.test(x)),age=c.some(x=>/anti-?aging|lijntjes/i.test(x));
+  const out=[];
+  state.products.filter(p=>p.prescribed&&p.active!==false&&!used.has(p.id)).forEach(p=>out.push({prio:2,title:`${p.brand} ${p.name}`,why:`Aangeraden door ${p.prescribed}${p.advice?": "+p.advice:""}.${hasStock(p)&&p.stock<=0?" Heb je nog niet: staat op je boodschappenlijst.":""}`}));
+  const prescribedSerum=state.products.some(p=>p.prescribed&&["serum","creme"].includes(p.category)&&p.category!=="reiniger");
+  if(!inRoutine("spf","ochtend"))out.push({prio:1,title:"Zonnecrème 's ochtends",why:"SPF is de belangrijkste stap tegen pigment, roodheid en huidveroudering, en zeker na peelings, microneedling en laser."});
+  if(!inRoutine("reiniger","avond"))out.push({prio:1,title:"Reiniger 's avonds",why:"Verwijdert SPF en vuil zodat de rest van je routine beter werkt."});
+  if(!inRoutine("creme"))out.push({prio:1,title:"Vochtinbrengende crème",why:"Houdt je huidbarrière sterk."});
+  if(!inRoutine("serum")&&!prescribedSerum){
+    if(red)out.push({prio:2,title:"Serum met niacinamide",why:"Je routine heeft nog geen serum. Niacinamide (2 tot 5%) is een milde allrounder: het versterkt je barrière, maakt je teint egaler en helpt ook tegen lichte roodheid. Gebruik het na de reiniging en vóór je crème, en pauzeer het rond je behandelingen."});
+    else out.push({prio:2,title:"Serum",why:"Een serum met niacinamide of hyaluronzuur is een makkelijke basis voor bijna elke huid."});
+  }
+  if(age&&!has("retinol"))out.push({prio:3,title:"Retinoïde voor 's avonds (later)",why:"Werkt goed tegen fijne lijntjes en voor een egale huid. Overleg eerst met je behandelaar: bij couperose en met peelings, microneedling en laser kies je best een milde vorm, zoals retinal of bakuchiol, en pas na je behandelingen."+(red?" Start traag (2 keer per week).":"")});
+  if(!has("vitc")&&age&&!state.products.some(p=>p.prescribed&&productActives(p).has("vitc")))out.push({prio:3,title:"Antioxidant 's ochtends",why:"Vitamine C onder je SPF beschermt extra tegen vrije radicalen. Kies bij een gevoelige huid een milde vorm (bv. ascorbyl glucoside) en test eerst."});
+  if(!inRoutine("oog")||state.steps.filter(s=>prodById(s.productId)?.category==="oog").every(s=>(s.days||[]).length<7))out.push({prio:4,title:"Dagelijkse oogcrème (optioneel)",why:"Een lichte oogcrème met peptiden of cafeïne kan je routine aanvullen. Dit is niet noodzakelijk: je gewone crème mag ook rond de ogen."});
+  return out.sort((a,b)=>a.prio-b.prio);
+}
+function renderRecs(){
+  const ca=state.settings?.clinicAdvice;
+  $("clinicAdvice").innerHTML=ca?`<div class="panel"><h3>Advies van ${esc(ca.clinic)} (${esc(ca.date)})</h3>
+    <div class="small muted" style="margin:2px 0 10px">Huidanalyse: ${esc((ca.findings||[]).join(", "))}</div>
+    <div class="grid2">${["ochtend","avond"].map(m=>`<div><div class="eyebrow">${m}</div><ol style="margin:4px 0 0;padding-left:18px">${(ca[m]||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`).join("")}</div>
+    ${ca.note?`<div class="small muted" style="margin-top:10px">${esc(ca.note)}</div>`:""}</div>`:"";
+  const r=recommendations();
+  $("recList").innerHTML=r.length?r.map(x=>`<li class="buy-item"><span class="tag${x.prio<=2?" promo":""}">${x.prio<=1?"Basis":x.prio===2?"Aanrader":"Extra"}</span><div style="min-width:0"><div class="pname">${esc(x.title)}</div><div class="small muted">${esc(x.why)}</div></div><span></span></li>`).join(""):`<li class="empty">Je routine is compleet. Goed bezig!</li>`;
+  $("recConcerns").textContent=concerns().length?"Afgestemd op: "+concerns().join(", ")+".":"";
+}
+$("askClaudeBtn").onclick=async()=>{
+  const sample=await window.claude?.use?.("sample");
+  if(!sample){$("askOut").textContent="Advies vragen aan Claude lukt niet in deze weergave.";return;}
+  const desc=["ochtend","avond"].map(m=>m+": "+stepsFor(m,null).map(s=>{const p=prodById(s.productId);return p?`${p.brand} ${p.name} (${catLabel(p.category)}; ${(s.days||[]).length===7?"dagelijks":"dagen "+(s.days||[]).map(d=>DAYS[d]).join("/")})`:"";}).filter(Boolean).join("; ")).join("\n");
+  const tr=state.treatments.map(t=>`${t.type}${t.date?" op "+t.date:" (nog te plannen)"}`).join("; ");
+  const prompt=`Je bent een behulpzame huidverzorgingsadviseur. Leg niet te veel nadruk op couperose: die is maar heel licht. Schrijf in het Nederlands (België), kort en concreet, maximaal 180 woorden, zonder opmaak met sterretjes.\nHuidaandachtspunten: ${concerns().join(", ")||"onbekend"}.\nHuidige routine:\n${desc}\nBehandelingen: ${tr||"geen"}.\nGeef 3 concrete aanvullingen of aanpassingen voor deze routine, met het type product en de werkstof, en wanneer ze die het best gebruikt rekening houdend met de behandelingen. Noem geen specifieke merken. Sluit af met één zin dat dit geen medisch advies is en dat ze bij twijfel haar behandelaar raadpleegt.`;
+  $("askOut").textContent="Even nadenken…";$("askClaudeBtn").disabled=true;
+  try{const r=await sample(prompt,{onText:({text})=>{$("askOut").textContent=text;}});$("askOut").textContent=r.text;}
+  catch(err){$("askOut").textContent=err&&err.code==="not_granted"?"Je hebt geen toestemming gegeven om Claude te vragen.":"Het advies kon niet opgehaald worden. Probeer later opnieuw.";}
+  finally{$("askClaudeBtn").disabled=false;}
+};
+
+/* ---------- opgebruikt ---------- */
+function usageDays(pid){const d=state.empties.filter(e=>e.productId===pid&&typeof e.days==="number"&&e.days>0).map(e=>e.days);return d.length?Math.round(d.reduce((a,b)=>a+b,0)/d.length):null;}
+function expectInfo(p){
+  if(!p||!p.opened||hasStock(p))return null;const avg=usageDays(p.id);if(!avg)return null;
+  const end=new Date(p.opened+"T00:00:00");end.setDate(end.getDate()+avg);const left=Math.round((end-new Date(todayIso+"T00:00:00"))/864e5);
+  return {soon:left<=14,txt:left<0?"Zou ongeveer op moeten zijn":"Op rond "+end.toLocaleDateString("nl-BE",{day:"numeric",month:"short"})+" (gaat gemiddeld "+avg+" dagen mee)"};
+}
+function renderEmpties(){
+  const list=[...state.empties].sort((a,b)=>String(b.finished).localeCompare(String(a.finished)));
+  $("emptyList").innerHTML=list.length?list.map(e=>`<li class="buy-item"><span class="small muted stock">${esc(e.finished?new Date(e.finished+"T00:00:00").toLocaleDateString("nl-BE",{day:"numeric",month:"short",year:"2-digit"}):"")}</span><div style="min-width:0"><div class="pname">${esc((e.brand?e.brand+" ":"")+e.name)}</div><div class="small muted">${typeof e.days==="number"?"Ging "+esc(e.days)+" dagen mee"+(e.days>=30?" (ongeveer "+esc(Math.round(e.days/30.4*10)/10)+" maanden)":""):"Openingsdatum onbekend"}${e.rebuy===false?" · niet opnieuw kopen":""}</div></div><button class="btn ghost sm" data-delempty="${esc(e.id)}" aria-label="Verwijderen">✕</button></li>`).join(""):`<li class="empty">${state.loaded.e?"Nog niets opgebruikt.":"Laden…"}</li>`;
+}
+async function markEmpty(pid,choice){
+  const p=prodById(pid);if(!p)return;
+  const days=p.opened?Math.max(1,Math.round((new Date(todayIso+"T00:00:00")-new Date(p.opened+"T00:00:00"))/864e5)):null;
+  await write(async()=>{
+    await db.collection("empties").add({productId:p.id,name:p.name,brand:p.brand||"",opened:p.opened||null,finished:todayIso,days,rebuy:choice!=="stop"});
+    const patch={opened:choice==="new"?todayIso:null};if(choice==="stop")patch.active=false;
+    await db.collection("products").doc(p.id).update(patch);
+    if(choice==="buy"&&!state.shopping.some(b=>b.productId===p.id))await db.collection("shopping").add({productId:p.id,name:p.name,addedAt:new Date().toISOString()});
+  },choice==="buy"?"Opgebruikt en op je boodschappenlijst gezet.":choice==="new"?"Opgebruikt. Nieuwe verpakking staat op geopend vandaag.":"Opgebruikt en op niet meer in gebruik gezet.");
+}
+
+/* ---------- extra kliks ---------- */
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  if(d.deldiary){t.outerHTML=`<span class="small">Zeker?</span> <button class="btn sm danger" data-deldiaryok="${esc(d.deldiary)}">Ja, verwijder</button> <button class="btn sm" data-deldiaryno="1">Nee</button>`;return;}
+  if(d.deldiaryno){renderDiary();return;}
+  if(d.deldiaryok){const en=state.diary.find(x=>x.id===d.deldiaryok);
+    await write(async()=>{if(en&&en.photoId){try{await Photos.del(en.photoId);}catch(err){}}await db.collection("diary").doc(d.deldiaryok).delete();},"Verwijderd.");return;}
+  if(d.empty){const w=document.querySelector(`[data-emptywrap="${CSS.escape(d.empty)}"]`);
+    w.innerHTML=`<span class="small">Opgebruikt:</span> <button class="btn sm primary" data-emptych="buy" data-pid="${esc(d.empty)}">Opnieuw kopen</button> <button class="btn sm" data-emptych="new" data-pid="${esc(d.empty)}">Nieuwe al geopend</button> <button class="btn sm" data-emptych="stop" data-pid="${esc(d.empty)}">Niet meer kopen</button> <button class="btn sm ghost" data-emptyno="1">Annuleren</button>`;return;}
+  if(d.emptyno){renderProducts();return;}
+  if(d.emptych){await markEmpty(d.pid,d.emptych);return;}
+  if(d.delempty){await write(()=>db.collection("empties").doc(d.delempty).delete());return;}
+  if(d.delpurch){await write(()=>db.collection("purchases").doc(d.delpurch).delete());return;}
+  if(d.setprice){const li=t.closest(".stock");li.innerHTML=`<form class="row" data-priceform="${esc(d.setprice)}"><input type="number" step="0.01" min="0" style="width:90px" aria-label="Prijs" required><button class="btn sm" type="submit">OK</button></form>`;li.querySelector("input").focus();return;}
+});
+document.addEventListener("submit",async e=>{
+  const f=e.target.closest("form[data-priceform]");if(!f)return;e.preventDefault();
+  const v=Number(f.querySelector("input").value);if(!isFinite(v))return;
+  await write(()=>db.collection("purchases").doc(f.dataset.priceform).update({price:v}),"Prijs opgeslagen.");
+});
+
+/* ==========================================================
+   Losse versie: opslag op het toestel, foto's, bestanden,
+   weekelijkse promolijst, reservekopie en installeren.
+   ========================================================== */
+const COLLS=["products","steps","promos","treatments","empties","diary","purchases","shopping","settings"];
+const LocalDB=(()=>{
+  const P="hr1:";const subs={};
+  const load=c=>{try{return JSON.parse(localStorage.getItem(P+c)||"{}")||{}}catch(e){return {}}};
+  const save=(c,o)=>{try{localStorage.setItem(P+c,JSON.stringify(o));}catch(e){throw {code:"quota_exceeded"};}};
+  const notify=c=>(subs[c]||[]).forEach(f=>f());
+  const clone=v=>JSON.parse(JSON.stringify(v));
+  const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const listen=(c,f)=>{(subs[c]=subs[c]||[]).push(f);setTimeout(f,0);return()=>{subs[c]=(subs[c]||[]).filter(x=>x!==f);};};
+  function docRef(c,id){return{
+    set:async v=>{const o=load(c);o[id]=clone(v);save(c,o);notify(c);},
+    update:async v=>{const o=load(c);if(!o[id])throw {code:"not_found"};Object.assign(o[id],clone(v));save(c,o);notify(c);},
+    delete:async()=>{const o=load(c);delete o[id];save(c,o);notify(c);},
+    onSnapshot:(cb)=>listen(c,()=>{const o=load(c);cb({exists:!!o[id],data:()=>o[id],metadata:{fromCache:false}});})
+  };}
+  function coll(c){return{
+    doc:id=>docRef(c,id),
+    add:async v=>{const id=newId();await docRef(c,id).set(v);return {id};},
+    onSnapshot:cb=>listen(c,()=>{const o=load(c);cb({docs:Object.keys(o).map(id=>({id,data:()=>o[id]})),metadata:{fromCache:false}});})
+  };}
+  window.addEventListener("storage",e=>{if(e.key&&e.key.startsWith(P))notify(e.key.slice(P.length));});
+  return{collection:coll,doc:p=>{const i=p.lastIndexOf("/");return docRef(p.slice(0,i),p.slice(i+1));},
+    dump:()=>Object.fromEntries(COLLS.map(c=>[c,load(c)])),
+    restore:data=>{COLLS.forEach(c=>{save(c,data&&typeof data[c]==="object"&&data[c]?data[c]:{});});COLLS.forEach(notify);}};
+})();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
+
+/* Foto's in IndexedDB */
+const Photos=(()=>{
+  let dbp=null;const urls={},pending={};
+  const open=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open("huidroutine",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));
+  const tx=async(mode,fn)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction("photos",mode);const st=t.objectStore("photos");const r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);});};
+  const ok=id=>typeof id==="string"&&/^foto_[a-z0-9]+$/.test(id);
+  return{
+    put:async blob=>{const id="foto_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await tx("readwrite",st=>st.put(blob,id));return id;},
+    get:id=>tx("readonly",st=>st.get(id)),
+    del:async id=>{if(!ok(id))return;await tx("readwrite",st=>st.delete(id));if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id];}},
+    all:async()=>{const d=await open();return new Promise((res,rej)=>{const out={};const t=d.transaction("photos","readonly");const r=t.objectStore("photos").openCursor();r.onsuccess=()=>{const c=r.result;if(c){out[c.key]=c.value;c.continue();}};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);});},
+    clear:()=>tx("readwrite",st=>st.clear()),
+    putWithId:(id,blob)=>tx("readwrite",st=>st.put(blob,id)),
+    src:(id,rerender)=>{
+      if(!ok(id))return "";if(urls[id])return urls[id];
+      if(!pending[id]){pending[id]=true;Photos.get(id).then(b=>{if(b){urls[id]=URL.createObjectURL(b);rerender&&rerender();}}).catch(()=>{});}
+      return "";
+    }
+  };
+})();
+
+/* Bestand aan de gebruiker geven */
+async function saveFile(name,blob){
+  const file=typeof File==="function"?new File([blob],name,{type:blob.type}):null;
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+  return file;
+}
+
+/* Weekelijkse promolijst (promos.json naast de app) */
+state.localPromos=[];state.listItems=[];state.promoUpdated=null;state.promoListError=false;
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const toks=s=>norm(s).split(" ").filter(w=>w.length>2||/\d/.test(w));
+function shopMatch(shop){const n=norm(shop);return shops().some(s=>{const m=norm(s);return m&&(n.includes(m)||m.includes(n));});}
+function itemMatches(it,p){
+  if(!p||p.active===false)return false;
+  const pb=norm(p.brand),ib=norm(it.brand);
+  if(!ib||!pb||!(pb===ib||pb.includes(ib)||ib.includes(pb)))return false;
+  if(it.brandWide)return true;
+  const a=new Set(toks(p.name)),b=new Set(toks(it.product));if(!a.size||!b.size)return false;
+  let hit=0;a.forEach(w=>{if(b.has(w))hit++;});
+  return hit/a.size>=0.6||hit/b.size>=0.8;
+}
+function mergePromos(){
+  const hidden=new Set(ls.get("hiddenPromos")||[]);const out=[...state.localPromos];
+  state.listItems.forEach(it=>{
+    if(!it||typeof it!=="object"||!shopMatch(it.shop))return;
+    state.products.forEach(p=>{
+      if(!itemMatches(it,p))return;
+      const id="lijst:"+String(it.id||norm(it.shop+" "+it.brand+" "+it.product).replace(/ /g,"-"))+":"+p.id;
+      if(hidden.has(id))return;
+      out.push({id,productId:p.id,shop:String(it.shop||""),title:String(it.title||""),
+        promoPrice:typeof it.promoPrice==="number"?it.promoPrice:null,
+        regularPrice:typeof it.regularPrice==="number"?it.regularPrice:(typeof p.price==="number"?p.price:null),
+        validUntil:typeof it.validUntil==="string"?it.validUntil:null,url:safeUrl(it.url),source:"lijst",foundAt:state.promoUpdated});
+    });
+  });
+  state.promos=out;
+}
+async function loadPromoList(){
+  try{
+    const r=await fetch("promos.json",{cache:"no-cache"});if(!r.ok)throw new Error(r.status);
+    const j=await r.json();
+    state.listItems=Array.isArray(j.items)?j.items:[];state.promoUpdated=typeof j.updated==="string"?j.updated:null;state.promoListError=false;
+  }catch(e){state.promoListError=true;}
+  render();
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadPromoList();});
+
+/* Aandachtspunten voor de aanbevelingen */
+const CONCERNS=["anti-aging","couperose / roodheid","puistjes","droge huid","vette huid","pigmentvlekken","gevoelige huid"];
+function renderConcernChips(){
+  const cur=new Set(concerns());
+  $("concernChips").innerHTML=CONCERNS.map(c=>`<label><input type="checkbox" data-concern="${esc(c)}"${cur.has(c)?" checked":""}> ${esc(c)}</label>`).join("");
+}
+document.addEventListener("change",async e=>{
+  const t=e.target;if(!t.dataset||t.dataset.concern==null)return;
+  const cur=new Set(concerns());t.checked?cur.add(t.dataset.concern):cur.delete(t.dataset.concern);
+  await saveSettings({skinConcerns:CONCERNS.filter(c=>cur.has(c))});
+});
+const _renderRecs=renderRecs;renderRecs=function(){_renderRecs();renderConcernChips();};
+
+/* Welkom voor wie nog niets heeft */
+const _renderChrome=renderChrome;renderChrome=function(){
+  _renderChrome();
+  if(state.loaded.p&&!state.products.length&&!$("exampleNote").innerHTML)
+    $("exampleNote").innerHTML=`<div class="notice info"><span><strong>Welkom!</strong> Begin bij Producten: voeg toe wat je gebruikt. Zet ze daarna in je Schema, dan zie je hier elke dag je routine.</span><a class="btn sm" href="#producten">Naar producten</a></div>`;
+};
+
+/* Reservekopie */
+const blobToDataUrl=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b);});
+function showLastBackup(){const d=ls.get("lastBackup");$("lastBackup").textContent=d?"Laatste reservekopie: "+new Date(d).toLocaleDateString("nl-BE",{day:"numeric",month:"long",year:"numeric"})+".":"Nog geen reservekopie gemaakt.";}
+showLastBackup();
+$("exportBtn").onclick=async()=>{
+  try{
+    const photos={};const all=await Photos.all().catch(()=>({}));
+    for(const [k,v] of Object.entries(all))photos[k]=await blobToDataUrl(v);
+    const data={app:"mijn-huidroutine",version:1,exportedAt:new Date().toISOString(),collections:LocalDB.dump(),photos,hiddenPromos:ls.get("hiddenPromos")||[]};
+    await saveFile("huidroutine-reservekopie-"+todayIso+".json",new Blob([JSON.stringify(data)],{type:"application/json"}));
+    ls.set("lastBackup",new Date().toISOString());showLastBackup();
+    setStatus("Reservekopie gemaakt. Bewaar het bestand op een veilige plek, bv. in je mail of in de cloud.");
+  }catch(e){setStatus("De reservekopie kon niet gemaakt worden.","warn");}
+};
+let pendingImport=null;
+$("importBtn").onclick=()=>{$("importFile").value="";$("importFile").click();};
+$("importFile").onchange=async()=>{
+  const f=$("importFile").files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.app!=="mijn-huidroutine"||!j.collections)throw 0;pendingImport=j;
+    const n=Object.keys(j.collections.products||{}).length;
+    $("importConfirm").innerHTML=`<div class="notice warn" style="margin:12px 0 0"><span>Reservekopie van ${esc(new Date(j.exportedAt).toLocaleDateString("nl-BE",{day:"numeric",month:"long",year:"numeric"}))} met ${n} producten. Dit vervangt alles wat nu in de app staat.</span><span class="row"><button class="btn sm danger" id="importOk">Ja, terugzetten</button><button class="btn sm" id="importNo">Annuleren</button></span></div>`;
+    $("importOk").onclick=doImport;$("importNo").onclick=()=>{pendingImport=null;$("importConfirm").innerHTML="";};
+  }catch(e){setStatus("Dat bestand is geen reservekopie van deze app.","warn");}
+};
+async function doImport(){
+  const j=pendingImport;if(!j)return;
+  try{
+    await Photos.clear().catch(()=>{});
+    for(const [k,v] of Object.entries(j.photos||{})){if(/^foto_[a-z0-9]+$/.test(k)&&typeof v==="string"&&v.startsWith("data:image/")){const b=await (await fetch(v)).blob();await Photos.putWithId(k,b);}}
+    ls.set("hiddenPromos",Array.isArray(j.hiddenPromos)?j.hiddenPromos:[]);
+    LocalDB.restore(j.collections);
+    pendingImport=null;$("importConfirm").innerHTML="";setStatus("Je reservekopie is teruggezet.");
+  }catch(e){setStatus("Terugzetten is niet gelukt.","warn");}
+}
+
+/* Installeren */
+let installEvt=null;
+const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+if(!standalone){
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(ios){$("installPanel").hidden=false;$("installHelp").textContent="Tik in Safari onderaan op het deel-icoon (vierkant met pijl) en kies 'Zet op beginscherm'.";}
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;$("installPanel").hidden=false;$("installBtn").hidden=false;});
+  $("installBtn").onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice;}catch(e){}installEvt=null;$("installPanel").hidden=true;};
+}
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* ---------- data ---------- */
+render();
+(async()=>{
+  const timer=setTimeout(()=>setStatus("Je gegevens zijn nog niet bereikbaar. Even geduld, of controleer je verbinding.","warn"),10000);
+  db=LocalDB;loadPromoList();
+  let pending=9;const got=k=>{if(!state.loaded[k]){state.loaded[k]=true;if(--pending===0){clearTimeout(timer);setStatus("");}}};
+  const fail=()=>{clearTimeout(timer);setStatus("De verbinding met je gegevens is weggevallen. Herlaad de pagina later.","warn");};
+  const map=snap=>snap.docs.map(d=>Object.assign({id:d.id},d.data()));
+  db.collection("products").onSnapshot(s=>{state.products=map(s);if(!s.metadata.fromCache)got("p");render();},fail);
+  db.collection("steps").onSnapshot(s=>{state.steps=map(s);if(!s.metadata.fromCache)got("s");render();},fail);
+  db.collection("promos").onSnapshot(s=>{state.localPromos=map(s);if(!s.metadata.fromCache)got("m");render();},fail);
+  db.collection("treatments").onSnapshot(s=>{state.treatments=map(s);if(!s.metadata.fromCache)got("t");render();},fail);
+  db.collection("empties").onSnapshot(s=>{state.empties=map(s);if(!s.metadata.fromCache)got("e");render();},fail);
+  db.collection("diary").onSnapshot(s=>{state.diary=map(s);if(!s.metadata.fromCache)got("d");render();},fail);
+  db.collection("purchases").onSnapshot(s=>{state.purchases=map(s);if(!s.metadata.fromCache)got("u");render();},fail);
+  db.collection("shopping").onSnapshot(s=>{state.shopping=map(s);if(!s.metadata.fromCache)got("b");render();},fail);
+  db.doc("settings/main").onSnapshot(s=>{state.settings=s.exists?s.data():null;if(!s.metadata.fromCache)got("c");render();},fail);
+})();
+})();
+</script>
+
+</body></html>
