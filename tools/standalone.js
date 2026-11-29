@@ -163,3 +163,46 @@ if(!standalone){
   $("installBtn").onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice;}catch(e){}installEvt=null;$("installPanel").hidden=true;};
 }
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* Foto bij een aankoop */
+(function(){
+  const css=document.createElement("style");
+  css.textContent=`.thumb{flex:none;width:44px;height:44px;border-radius:8px;overflow:hidden;border:1px solid var(--line);padding:0;background:var(--sunk)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.addphoto{flex:none;width:44px;height:44px;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--muted);font-size:.7rem;line-height:1.1;padding:2px}
+.photoview{position:fixed;inset:0;z-index:50;background:rgb(0 0 0 / .85);display:grid;place-items:center;padding:16px}
+.photoview img{max-width:100%;max-height:78vh;border-radius:10px}
+.photoview .row{justify-content:center;margin-top:12px}`;
+  document.head.appendChild(css);
+  const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.hidden=true;document.body.appendChild(inp);
+  let target=null;
+  inp.onchange=async()=>{
+    const f=inp.files[0];const pu=state.purchases.find(x=>x.id===target);inp.value="";if(!f||!pu)return;
+    try{const id=await Photos.put(await shrinkImage(f));const old=pu.photoId;
+      await write(()=>db.collection("purchases").doc(pu.id).update({photoId:id}),"Foto opgeslagen.");
+      if(old){try{await Photos.del(old);}catch(e){}}
+    }catch(e){setStatus("De foto kon niet opgeslagen worden.","warn");}
+  };
+  function closeView(){const v=document.querySelector(".photoview");if(v)v.remove();}
+  document.addEventListener("click",async e=>{
+    const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+    if(d.addphoto){target=d.addphoto;inp.click();return;}
+    if(d.viewphoto){
+      const pu=state.purchases.find(x=>x.id===d.viewphoto);if(!pu)return;const src=Photos.src(pu.photoId);if(!src)return;
+      closeView();const v=document.createElement("div");v.className="photoview";v.setAttribute("role","dialog");v.setAttribute("aria-label","Foto van de aankoop");
+      v.innerHTML=`<div><img alt=""><div class="row"><button class="btn" data-photoclose="1">Sluiten</button><button class="btn" data-photoreplace="${esc(pu.id)}">Andere foto</button><button class="btn danger" data-photodel="${esc(pu.id)}">Foto verwijderen</button></div></div>`;
+      v.querySelector("img").src=src;v.querySelector("img").alt="Foto van "+(pu.name||"de aankoop");
+      v.addEventListener("click",ev=>{if(ev.target===v)closeView();});document.body.appendChild(v);return;
+    }
+    if(d.photoclose){closeView();return;}
+    if(d.photoreplace){closeView();target=d.photoreplace;inp.click();return;}
+    if(d.photodel){const pu=state.purchases.find(x=>x.id===d.photodel);closeView();if(!pu)return;
+      await write(async()=>{await db.collection("purchases").doc(pu.id).update({photoId:null});if(pu.photoId){try{await Photos.del(pu.photoId);}catch(e){}}},"Foto verwijderd.");return;}
+  });
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeView();});
+})();
+function purchPhoto(p){
+  if(p.photoId){const src=Photos.src(p.photoId,renderSpending);
+    return `<button class="thumb" data-viewphoto="${esc(p.id)}" aria-label="Foto bekijken">${src?`<img src="${esc(src)}" alt="">`:""}</button>`;}
+  return `<button class="addphoto" data-addphoto="${esc(p.id)}" aria-label="Foto toevoegen">+ foto</button>`;
+}

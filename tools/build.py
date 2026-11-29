@@ -52,6 +52,17 @@ rep('await write(()=>db.doc("settings/main").set(body),"Winkels bijgewerkt.");',
 rep("Je oogpatches gebruik je wekelijks. Een lichte oogcrème met peptiden of cafeïne kan dat dagelijks aanvullen.",
     "Een lichte oogcrème met peptiden of cafeïne kan je routine aanvullen.")
 
+# ---- foto bij aankopen ----
+rep('<label class="f">Datum<input id="uf-date" type="date"></label>',
+    '<label class="f">Datum<input id="uf-date" type="date"></label>\n          <label class="f">Foto van de aankoop (optioneel)<input id="uf-photo" type="file" accept="image/*"></label>')
+rep('$("uf-date").value=todayIso;$("purchForm").hidden=false;', '$("uf-date").value=todayIso;$("uf-photo").value="";$("purchForm").hidden=false;')
+rep('await write(()=>db.collection("purchases").add({productId:pid,name,',
+    'let photoId=null;const pf=$("uf-photo").files[0];if(pf){try{photoId=await Photos.put(await shrinkImage(pf));}catch(err){setStatus("De foto kon niet opgeslagen worden.","warn");}}\n  await write(()=>db.collection("purchases").add({photoId,productId:pid,name,')
+rep('<div style="min-width:0"><div class="pname">${esc(p.name)}</div><div class="small muted">${esc(p.shop||"")}</div></div>',
+    '<div style="min-width:0;display:flex;gap:10px;align-items:center">${purchPhoto(p)}<div style="min-width:0"><div class="pname">${esc(p.name)}</div><div class="small muted">${esc(p.shop||"")}</div></div></div>')
+rep('if(d.delpurch){await write(()=>db.collection("purchases").doc(d.delpurch).delete());return;}',
+    'if(d.delpurch){const pu=state.purchases.find(x=>x.id===d.delpurch);await write(async()=>{if(pu&&pu.photoId){try{await Photos.del(pu.photoId);}catch(err){}}await db.collection("purchases").doc(d.delpurch).delete();});return;}')
+
 # ---- extra panelen op Vandaag ----
 rep('<button class="btn" id="icsBtn">Agenda-bestand downloaden</button></div></div>\n',
     '''<button class="btn" id="icsBtn">Agenda-bestand downloaden</button></div></div>
