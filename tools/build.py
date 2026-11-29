@@ -43,7 +43,7 @@ rep('m.source==="claude"?"gevonden door Claude":"zelf toegevoegd"',
     'm.source==="lijst"?"uit de weeklijst":"zelf toegevoegd"')
 rep('const lc=state.settings&&state.settings.lastPromoCheck;', 'const lc=state.promoUpdated;')
 rep('"Laatst gecontroleerd op "', '"Promolijst bijgewerkt op "')
-rep('"Nog niet gecontroleerd door Claude."', '(state.promoListError?"De promolijst kon niet geladen worden. Ben je online?":"De promolijst wordt geladen…")')
+rep('"Nog niet gecontroleerd door Claude."', '(state.promoListError?"De promolijst kon niet geladen worden. Ben je online?":"Er is nog geen promolijst. Die komt elke zondagavond.")')
 rep('const DEFAULT_SHOPS=["Kruidvat","Di","Ici Paris XL","Delhaize","Farmaline","Newpharma","Apotheek"];',
     'const DEFAULT_SHOPS=["Maison Charlotte","Douglas","Sephora","Kruidvat","Di","Ici Paris XL","bol.com","me-shop.be","Belliza","Delizia","Kybeau","Skin-Lab","Parfuma","24pharma","Apotheek Biloba"];')
 rep('await write(()=>db.doc("settings/main").set(body),"Winkels bijgewerkt.");',

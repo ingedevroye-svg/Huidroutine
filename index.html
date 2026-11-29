@@ -656,7 +656,7 @@ function renderPromos(){
   $("oldWrap").hidden=!old.length;$("oldSummary").textContent="Verlopen promoties ("+old.length+")";
   $("promoOld").innerHTML=old.map(m=>promoItem(m,true)).join("");
   const lc=state.promoUpdated;
-  $("lastCheck").textContent=lc?"Promolijst bijgewerkt op "+new Date(lc).toLocaleString("nl-BE",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+".":(state.promoListError?"De promolijst kon niet geladen worden. Ben je online?":"De promolijst wordt geladen…");
+  $("lastCheck").textContent=lc?"Promolijst bijgewerkt op "+new Date(lc).toLocaleString("nl-BE",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+".":(state.promoListError?"De promolijst kon niet geladen worden. Ben je online?":"Er is nog geen promolijst. Die komt elke zondagavond.");
   $("shopChips").innerHTML=shops().map(s=>`<label>${esc(s)} <button type="button" class="btn ghost sm" style="padding:0 2px" data-rmshop="${esc(s)}" aria-label="${esc(s)} verwijderen">✕</button></label>`).join("");
   $("shopList").innerHTML=shops().map(s=>`<option value="${esc(s)}">`).join("");
 }
