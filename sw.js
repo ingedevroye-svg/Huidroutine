@@ -10,7 +10,7 @@ self.addEventListener("fetch", e => {
   const ours = url.origin === location.origin;
   const fonts = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!ours && !fonts) return;
-  e.respondWith(fetch(ours ? new Request(req, { cache: "no-cache" }) : req).then(res => {
+  e.respondWith((ours ? fetch(req.url, { cache: "no-cache" }) : fetch(req)).then(res => {
     if (res.ok || res.type === "opaque") { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return res;
   }).catch(() => caches.match(req).then(r => r || (req.mode === "navigate" ? caches.match("index.html") : Response.error()))));
